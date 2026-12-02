@@ -1,0 +1,1273 @@
+<!-- ... existing code ... -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- مكتبة SheetJS لقراءة ملفات Excel (XLSX / XLS / CSV) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <script>
+// ... existing code ... -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4.3 شاشة جدول الطلاب للأدمن (رفع ملف Excel/CSV، إضافة يدوية، متابعة الاختبار، إصدار صورة النتيجة) -->
+        <section id="view-admin-students" class="hidden fade-in space-y-6">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl shrink-0">
+                        <i class="ph-duotone ph-users-three"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">جدول الطلاب</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ارفع قائمة الطلاب، تابع حالة أدائهم للاختبارات، وأصدر بطاقة النتيجة كصورة</p>
+                    </div>
+                </div>
+
+                <!-- أزرار الإجراءات السريعة -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="downloadStudentsTemplateCSV()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-all">
+                        <i class="ph-bold ph-download-simple text-base"></i>
+                        <span>تحميل قالب Excel</span>
+                    </button>
+
+                    <label class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-all">
+                        <i class="ph-bold ph-file-xls text-base"></i>
+                        <span>رفع ملف طلاب (XLSX / CSV / TXT)</span>
+                        <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="handleStudentsFileUpload(event)" class="hidden">
+                    </label>
+
+                    <button onclick="openBulkPasteStudentsModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center gap-1.5 transition-all">
+                        <i class="ph-bold ph-clipboard-text text-base"></i>
+                        <span>لصق قائمة أسماء</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- إضافة طالب واحد يدوياً + فلتر البحث واختيار الاختبار -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <form onsubmit="addSingleStudentManual(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-5 space-y-1">
+                        <label class="block text-xs font-bold text-slate-600">اسم الطالب الكامل <span class="text-rose-500">*</span></label>
+                        <input type="text" id="manual-student-name" required placeholder="مثال: سارة عبدالله العتيبي" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-medium">
+                    </div>
+                    <div class="sm:col-span-4 space-y-1">
+                        <label class="block text-xs font-bold text-slate-600">الرقم الأكاديمي / الهوية (اختياري)</label>
+                        <input type="text" id="manual-student-id" placeholder="مثال: 4412098" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-medium text-left">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm flex items-center justify-center gap-1.5 transition-all">
+                            <i class="ph-bold ph-user-plus text-lg"></i>
+                            <span>إضافة طالب</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                        <div class="relative flex-1 min-w-[200px]">
+                            <i class="ph-bold ph-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="search-students-input" oninput="renderStudentsTable()" placeholder="بحث باسم الطالب أو رقمه..." class="w-full pr-10 pl-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-xs font-bold">
+                        </div>
+
+                        <select id="students-quiz-context" onchange="renderStudentsTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:border-indigo-500">
+                            <option value="latest">عرض أحدث نتيجة لكل طالب</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span id="students-count-badge" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">0 طالب</span>
+                        <button onclick="clearAllStudents()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1 transition-colors">
+                            <i class="ph-bold ph-trash"></i>
+                            <span>حذف القائمة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- جدول عرض الطلاب -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-500">
+                                <th class="py-3.5 px-4">#</th>
+                                <th class="py-3.5 px-4">اسم الطالب</th>
+                                <th class="py-3.5 px-4">الرقم الأكاديمي</th>
+                                <th class="py-3.5 px-4">حالة الاختبار</th>
+                                <th class="py-3.5 px-4">الاختبار والدرجة</th>
+                                <th class="py-3.5 px-4 text-center">بطاقة النتيجة (صورة)</th>
+                                <th class="py-3.5 px-4 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-students-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- يتم تعبئتها ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4.4 شاشة إعدادات الحساب والنسخ الاحتياطي وتصميم بطاقة النتيجة للأدمن -->
+        <section id="view-admin-settings" class="hidden fade-in max-w-3xl mx-auto space-y-6">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+                    <i class="ph-duotone ph-gear"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">إعدادات الحساب وبطاقة النتيجة</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">تحديث بيانات دخول الأدمن وتخصيص تصميم صورة النتيجة والنسخ الاحتياطي</p>
+                </div>
+            </div>
+
+            <!-- تخصيص تصميم وشعار صورة النتيجة -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <i class="ph-duotone ph-image text-2xl text-violet-600"></i>
+                        <h3 class="text-lg font-extrabold text-slate-900">تخصيص بطاقة النتيجة المصورة (PNG)</h3>
+                    </div>
+                    <button type="button" onclick="previewSampleCertificate()" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-xs flex items-center gap-1.5 transition-colors">
+                        <i class="ph-bold ph-eye"></i>
+                        <span>معاينة نموذج البطاقة</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">اسم الجهة / المنصة في البطاقة</label>
+                        <input type="text" id="cert-org-name" placeholder="منصة اختبرني" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-bold">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">مسمى التوقيع / الختم أسفل البطاقة</label>
+                        <input type="text" id="cert-stamp-text" placeholder="إدارة الاختبارات والتقييم" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-bold">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">اختر قالب ألوان البطاقة</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="cert-theme-selector">
+                        <button type="button" data-theme="royal" onclick="selectCertTheme('royal')" class="cert-theme-btn p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 text-right space-y-1.5 transition-all">
+                            <div class="h-6 rounded-lg bg-gradient-to-l from-indigo-600 to-violet-700"></div>
+                            <span class="block text-xs font-extrabold text-slate-800">ملكي بنفسجي</span>
+                        </button>
+                        <button type="button" data-theme="emerald" onclick="selectCertTheme('emerald')" class="cert-theme-btn p-3 rounded-2xl border-2 border-slate-200 text-right space-y-1.5 transition-all">
+                            <div class="h-6 rounded-lg bg-gradient-to-l from-emerald-600 to-teal-700"></div>
+                            <span class="block text-xs font-extrabold text-slate-800">أخضر زمردي</span>
+                        </button>
+                        <button type="button" data-theme="gold" onclick="selectCertTheme('gold')" class="cert-theme-btn p-3 rounded-2xl border-2 border-slate-200 text-right space-y-1.5 transition-all">
+                            <div class="h-6 rounded-lg bg-gradient-to-l from-slate-800 via-slate-900 to-amber-700"></div>
+                            <span class="block text-xs font-extrabold text-slate-800">ذهبي فاخر</span>
+                        </button>
+                        <button type="button" data-theme="ocean" onclick="selectCertTheme('ocean')" class="cert-theme-btn p-3 rounded-2xl border-2 border-slate-200 text-right space-y-1.5 transition-all">
+                            <div class="h-6 rounded-lg bg-gradient-to-l from-sky-600 to-blue-800"></div>
+                            <span class="block text-xs font-extrabold text-slate-800">أزرق سماوي</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- رفع شعار مخصص أو صورة خلفية للبطاقة -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-700">شعار مخصص أعلى البطاقة (اختياري)</span>
+                            <button type="button" id="btn-remove-cert-logo" onclick="removeCertAsset('logo')" class="hidden text-[11px] font-bold text-rose-600 hover:underline">حذف</button>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <img id="cert-logo-preview" src="" alt="الشعار" class="hidden w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1">
+                            <label class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer transition-colors">
+                                <i class="ph-bold ph-upload-simple"></i> اختر صورة الشعار
+                                <input type="file" accept="image/*" onchange="handleCertImageUpload(event, 'logo')" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-700">قالب صورة خلفية مخصص (اختياري)</span>
+                            <button type="button" id="btn-remove-cert-bg" onclick="removeCertAsset('bg')" class="hidden text-[11px] font-bold text-rose-600 hover:underline">حذف</button>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <img id="cert-bg-preview" src="" alt="الخلفية" class="hidden w-12 h-12 rounded-xl object-cover bg-white border border-slate-200">
+                            <label class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer transition-colors">
+                                <i class="ph-bold ph-image"></i> اختر صورة قالب النتيجة
+                                <input type="file" accept="image/*" onchange="handleCertImageUpload(event, 'bg')" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="saveCertSettings()" class="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-sm transition-all">
+                        حفظ إعدادات البطاقة
+                    </button>
+                </div>
+            </div>
+
+            <!-- تغيير البريد الإلكتروني وكلمة المرور للأدمن -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+<!-- ... existing code ... -->
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-500">
+                                <th class="py-3.5 px-4">اسم الطالب</th>
+                                <th class="py-3.5 px-4">الاختبار</th>
+                                <th class="py-3.5 px-4">الدرجة</th>
+                                <th class="py-3.5 px-4">النسبة</th>
+                                <th class="py-3.5 px-4">الحالة</th>
+                                <th class="py-3.5 px-4">وقت التسليم</th>
+                                <th class="py-3.5 px-4 text-center">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-submissions-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- يتم تعبئة الصفوف ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 5. واجهة أداء الاختبار التفاعلية           -->
+        <!-- ========================================== -->
+        <section id="view-quiz" class="hidden fade-in max-w-4xl mx-auto space-y-6">
+<!-- ... existing code ... -->
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100">
+                        <p class="text-xs font-bold text-rose-500 mb-1">خاطئة</p>
+                        <p id="res-wrong" class="text-2xl sm:text-3xl font-black text-rose-700">0</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+                    <button onclick="openLatestStudentCertificate()" class="px-6 py-3 rounded-xl bg-gradient-to-l from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-extrabold text-sm flex items-center gap-2 shadow-lg shadow-indigo-200 transition-all">
+                        <i class="ph-bold ph-image text-lg"></i>
+                        <span>عرض وتحميل صورة النتيجة</span>
+                    </button>
+                    <button onclick="retakeCurrentQuiz()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-2 shadow-md transition-all">
+                        <i class="ph-bold ph-arrow-counter-clockwise text-lg"></i>
+                        <span>إعادة الاختبار</span>
+                    </button>
+                    <button onclick="navigateTo('quizzes')" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-2 transition-all">
+                        <i class="ph-bold ph-books text-lg"></i>
+                        <span>قسم الاختبارات</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- مراجعة الأسئلة -->
+<!-- ... existing code ... -->
+    <!-- ========================================== -->
+    <!-- نافذة إدخال / اختيار اسم الطالب لبدء الاختبار -->
+    <!-- ========================================== -->
+    <div id="student-name-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 relative fade-in">
+            <button onclick="closeStudentNameModal()" class="absolute top-5 left-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+
+            <div class="text-center space-y-1.5">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-2">
+                    <i class="ph-duotone ph-student"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-900">بدء الاختبار</h3>
+                <p id="pending-quiz-title-label" class="text-xs font-bold text-indigo-600">اسم الاختبار</p>
+            </div>
+
+            <form onsubmit="confirmStartQuizWithName(event)" class="space-y-4">
+                <!-- قائمة اختيار الطالب إذا كان الأدمن قد رفع جدول الطلاب -->
+                <div id="registered-student-select-box" class="hidden space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700">اختر اسمك من قائمة الطلاب المسجلين <span class="text-rose-500">*</span></label>
+                    <select id="registered-student-dropdown" onchange="onRegisteredStudentSelect()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-bold bg-slate-50">
+                        <option value="">-- اختر اسمك من القائمة --</option>
+                    </select>
+                </div>
+
+                <div id="manual-student-input-box" class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700">اكتب اسمك الكامل لبدء الاختبار <span class="text-rose-500">*</span></label>
+                    <input type="text" id="student-name-input" required placeholder="مثال: أحمد محمد" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-bold">
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                    <span>ابدأ الاختبار الآن</span>
+                    <i class="ph-bold ph-arrow-left"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- نافذة لصق قائمة أسماء الطلاب دفعة واحدة     -->
+    <!-- ========================================== -->
+    <div id="bulk-students-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 relative fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-black text-slate-900">إضافة قائمة طلاب دفعة واحدة</h3>
+                <button onclick="closeBulkPasteStudentsModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                اكتب أو الصق اسم كل طالب في سطر مستقل. يمكنك أيضاً إضافة الرقم الأكاديمي مفصولاً بفاصلة (مثال: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">أحمد محمد, 441023</code>).
+            </p>
+            <textarea id="bulk-students-textarea" rows="7" placeholder="أحمد محمد علي&#10;سارة خالد العتيبي, 441055&#10;فهد عبدالله القحطاني" class="w-full p-3.5 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-medium leading-relaxed"></textarea>
+            <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="closeBulkPasteStudentsModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
+                <button type="button" onclick="processBulkPasteStudents()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">إضافة الطلاب للجدول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- نافذة معاينة وتحميل بطاقة النتيجة كصورة PNG -->
+    <!-- ========================================== -->
+    <div id="certificate-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-5 relative fade-in my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-xl">
+                        <i class="ph-duotone ph-certificate"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">بطاقة نتيجة الاختبار</h3>
+                        <p class="text-[11px] text-slate-500">جاهزة للحفظ كصورة عالية الدقة (PNG)</p>
+                    </div>
+                </div>
+                <button onclick="closeCertificateModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- عرض الصورة المولدة -->
+            <div class="bg-slate-100 p-3 rounded-2xl border border-slate-200 flex items-center justify-center overflow-hidden">
+                <img id="generated-cert-img" src="" alt="صورة نتيجة الاختبار" class="w-full h-auto rounded-xl shadow-md">
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3">
+                <button type="button" onclick="closeCertificateModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                    إغلاق
+                </button>
+                <button type="button" onclick="downloadGeneratedCertificate()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-200 flex items-center gap-2 transition-all">
+                    <i class="ph-bold ph-download-simple text-lg"></i>
+                    <span>تحميل الصورة (PNG)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- نافذة التنبيهات والتأكيد المخصصة (Modal)   -->
+<!-- ... existing code ... -->
+    <script>
+        // مفاتيح التخزين المحلي (localStorage)
+        const STORAGE_KEYS = {
+            QUIZZES: 'ekhtibarni_admin_quizzes_v2',
+            SUBMISSIONS: 'ekhtibarni_student_submissions_v2',
+            STUDENTS: 'ekhtibarni_admin_students_v1',
+            CERT_SETTINGS: 'ekhtibarni_cert_settings_v1',
+            ADMIN_CREDS: 'ekhtibarni_admin_credentials_v2',
+            ADMIN_SESSION: 'ekhtibarni_is_admin_logged_in_v2'
+        };
+
+        // بيانات الدخول الافتراضية للأدمن
+        const DEFAULT_ADMIN_CREDS = {
+            email: 'admin@exam.com',
+            password: 'Admin@1234'
+        };
+
+        // الإعدادات الافتراضية لبطاقة النتيجة المصورة
+        const DEFAULT_CERT_SETTINGS = {
+            orgName: 'منصة اختبرني',
+            stampText: 'إدارة الاختبارات والتقييم الإلكتروني',
+            theme: 'royal',
+            logoDataUrl: '',
+            bgDataUrl: ''
+        };
+
+        // الحالة العامة للتطبيق (تبدأ فارغة تماماً بدون أي اختبارات مسبقة)
+        let allQuizzes = [];
+        let allSubmissions = [];
+        let allStudents = [];
+        let certSettings = { ...DEFAULT_CERT_SETTINGS };
+        let isAdminLoggedIn = false;
+        let currentView = 'home';
+
+        // حالة الاختبار النشط
+        let pendingQuizId = null;
+        let currentStudentName = '';
+        let currentStudentRecordId = null;
+        let lastSubmissionRecord = null;
+        let activeQuiz = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let builderQuestionCounter = 0;
+        let currentCertDownloadFilename = 'result-certificate.png';
+
+        // ==========================================
+        // التهيئة عند تحميل الصفحة
+        // ==========================================
+        function initApp() {
+            // تحميل الاختبارات المحفوظة (تبدأ فارغة تماماً)
+            try {
+                const savedQuizzes = localStorage.getItem(STORAGE_KEYS.QUIZZES);
+                allQuizzes = savedQuizzes ? JSON.parse(savedQuizzes) : [];
+            } catch (e) {
+                allQuizzes = [];
+            }
+
+            // تحميل سجل نتائج الطلاب
+            try {
+                const savedSubs = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
+                allSubmissions = savedSubs ? JSON.parse(savedSubs) : [];
+            } catch (e) {
+                allSubmissions = [];
+            }
+
+            // تحميل جدول الطلاب
+            try {
+                const savedStudents = localStorage.getItem(STORAGE_KEYS.STUDENTS);
+                allStudents = savedStudents ? JSON.parse(savedStudents) : [];
+            } catch (e) {
+                allStudents = [];
+            }
+
+            // تحميل إعدادات بطاقة النتيجة
+            try {
+                const savedCert = localStorage.getItem(STORAGE_KEYS.CERT_SETTINGS);
+                certSettings = savedCert ? { ...DEFAULT_CERT_SETTINGS, ...JSON.parse(savedCert) } : { ...DEFAULT_CERT_SETTINGS };
+            } catch (e) {
+                certSettings = { ...DEFAULT_CERT_SETTINGS };
+            }
+
+            // تعيين بيانات الدخول الافتراضية للأدمن إن لم تكن موجودة
+            if (!localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS)) {
+                localStorage.setItem(STORAGE_KEYS.ADMIN_CREDS, JSON.stringify(DEFAULT_ADMIN_CREDS));
+            }
+
+            // التحقق من جلسة المشرف
+            isAdminLoggedIn = sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true';
+
+            updateDemoCredentialsBanner();
+            updateAdminUI();
+            updateHomeStats();
+            renderQuizzesGrid();
+            navigateTo('home');
+        }
+// ... existing code ...
+        function persistSubmissions() {
+            localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(allSubmissions));
+            updateHomeStats();
+            if (isAdminLoggedIn) {
+                renderAdminSubmissions();
+                renderStudentsTable();
+            }
+        }
+
+        function persistStudents() {
+            localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(allStudents));
+            if (isAdminLoggedIn) {
+                renderStudentsTable();
+                renderSideDrawerMenu();
+            }
+        }
+
+        function updateHomeStats() {
+            document.getElementById('home-stat-quizzes').textContent = allQuizzes.length;
+            document.getElementById('home-stat-submissions').textContent = allSubmissions.length;
+        }
+// ... existing code ...
+                const adminItems = [
+                    { id: 'home', label: 'الصفحة الرئيسية', icon: 'ph-house', action: () => navigateTo('home') },
+                    { id: 'quizzes', label: 'قسم الاختبارات', icon: 'ph-books', action: () => navigateTo('quizzes') },
+                    { id: 'admin-editor', label: 'إضافة اختبار', icon: 'ph-plus-circle', action: () => openQuizEditor(null), badge: 'أدمن' },
+                    { id: 'admin-students', label: 'جدول الطلاب', icon: 'ph-users-three', action: () => navigateTo('admin-students'), badge: allStudents.length },
+                    { id: 'admin-results', label: 'نتائج الاختبارات', icon: 'ph-chart-bar', action: () => navigateTo('admin-results'), badge: allSubmissions.length },
+                    { id: 'admin-settings', label: 'إعدادات الحساب', icon: 'ph-gear', action: () => navigateTo('admin-settings') }
+                ];
+
+                navContainer.innerHTML = '';
+// ... existing code ...
+        // ==========================================
+        // التنقل بين الشاشات
+        // ==========================================
+        function navigateTo(viewName) {
+            const protectedViews = ['admin-editor', 'admin-students', 'admin-results', 'admin-settings'];
+            if (protectedViews.includes(viewName) && !isAdminLoggedIn) {
+                navigateTo('login');
+                return;
+            }
+
+            if (viewName !== 'quiz' && timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            const allViews = ['home', 'quizzes', 'login', 'admin-editor', 'admin-students', 'admin-results', 'admin-settings', 'quiz', 'results'];
+            allViews.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            currentView = viewName;
+            renderSideDrawerMenu();
+
+            if (viewName === 'quizzes') {
+                renderQuizzesGrid();
+            } else if (viewName === 'admin-students') {
+                populateStudentsQuizContext();
+                renderStudentsTable();
+            } else if (viewName === 'admin-results') {
+                populateResultsQuizFilter();
+                renderAdminSubmissions();
+            } else if (viewName === 'admin-settings') {
+                const creds = getAdminCredentials();
+                document.getElementById('settings-admin-email').value = creds.email;
+                document.getElementById('settings-admin-pass').value = creds.password;
+                loadCertSettingsUI();
+            } else if (viewName === 'login') {
+                document.getElementById('admin-login-error').classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+// ... existing code ...
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-500">
+                                <th class="py-3.5 px-4">اسم الطالب</th>
+                                <th class="py-3.5 px-4">الاختبار</th>
+                                <th class="py-3.5 px-4">الدرجة</th>
+                                <th class="py-3.5 px-4">النسبة</th>
+                                <th class="py-3.5 px-4">الحالة</th>
+                                <th class="py-3.5 px-4">وقت التسليم</th>
+                                <th class="py-3.5 px-4 text-center">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-submissions-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- يتم تعبئة الصفوف ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 5. إدارة جدول الطلاب للأدمن (رفع ملف / إضافة / ربط النتائج) -->
+        <!-- ========================================== -->
+        <script>
+            function downloadStudentsTemplateCSV() {
+                const csvContent = '\uFEFF' + [
+                    'اسم الطالب,الرقم الأكاديمي',
+                    'أحمد محمد العتيبي,441001',
+                    'سارة خالد القحطاني,441002',
+                    'عبدالله فهد الدوسري,441003'
+                ].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'students-template.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function handleStudentsFileUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                        if (!rows || rows.length === 0) {
+                            throw new Error('الملف فارغ ولا يحتوي على بيانات');
+                        }
+
+                        const headerKeywords = ['اسم', 'الاسم', 'الطالب', 'name', 'student'];
+                        let startRow = 0;
+                        const firstCell = String(rows[0][0] || '').trim().toLowerCase();
+                        if (headerKeywords.some(k => firstCell.includes(k))) {
+                            startRow = 1;
+                        }
+
+                        let addedCount = 0;
+                        for (let i = startRow; i < rows.length; i++) {
+                            const row = rows[i];
+                            const name = String(row[0] || '').trim();
+                            const academicId = String(row[1] || '').trim();
+                            if (!name) continue;
+
+                            const exists = allStudents.some(s => s.name === name && s.academicId === academicId);
+                            if (!exists) {
+                                allStudents.push({
+                                    id: 'stu-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                                    name,
+                                    academicId,
+                                    addedAt: Date.now()
+                                });
+                                addedCount++;
+                            }
+                        }
+
+                        persistStudents();
+                        showModal('تم استيراد الطلاب بنجاح 🎉', `تمت إضافة (${addedCount}) طالب إلى جدول الطلاب.`, 'success');
+                    } catch (err) {
+                        showModal('خطأ في قراءة الملف', 'تأكد من أن الملف بصيغة Excel أو CSV ويحتوي على أسماء الطلاب: ' + err.message, 'warning');
+                    }
+                    event.target.value = '';
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            function addSingleStudentManual(e) {
+                e.preventDefault();
+                const nameInp = document.getElementById('manual-student-name');
+                const idInp = document.getElementById('manual-student-id');
+                const name = nameInp.value.trim();
+                const academicId = idInp.value.trim();
+                if (!name) return;
+
+                allStudents.unshift({
+                    id: 'stu-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+                    name,
+                    academicId,
+                    addedAt: Date.now()
+                });
+
+                nameInp.value = '';
+                idInp.value = '';
+                persistStudents();
+            }
+
+            function openBulkPasteStudentsModal() {
+                document.getElementById('bulk-students-textarea').value = '';
+                document.getElementById('bulk-students-modal').classList.remove('hidden');
+            }
+
+            function closeBulkPasteStudentsModal() {
+                document.getElementById('bulk-students-modal').classList.add('hidden');
+            }
+
+            function processBulkPasteStudents() {
+                const raw = document.getElementById('bulk-students-textarea').value;
+                const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (lines.length === 0) {
+                    closeBulkPasteStudentsModal();
+                    return;
+                }
+
+                let added = 0;
+                lines.forEach(line => {
+                    const parts = line.split(/[,،\t|]/).map(p => p.trim());
+                    const name = parts[0];
+                    const academicId = parts[1] || '';
+                    if (name) {
+                        allStudents.push({
+                            id: 'stu-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                            name,
+                            academicId,
+                            addedAt: Date.now()
+                        });
+                        added++;
+                    }
+                });
+
+                persistStudents();
+                closeBulkPasteStudentsModal();
+                showModal('تمت الإضافة', `تمت إضافة (${added}) طالب إلى جدول الطلاب.`, 'success');
+            }
+
+            function deleteSingleStudent(stuId) {
+                allStudents = allStudents.filter(s => s.id !== stuId);
+                persistStudents();
+            }
+
+            function clearAllStudents() {
+                if (allStudents.length === 0) return;
+                showModal(
+                    'حذف جدول الطلاب',
+                    'هل أنت متأكد من حذف جميع الطلاب المسجلين في الجدول؟',
+                    'warning',
+                    [
+                        { text: 'إلغاء', class: 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm', onClick: closeModal },
+                        {
+                            text: 'نعم، احذف الكل',
+                            class: 'px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm',
+                            onClick: () => {
+                                allStudents = [];
+                                persistStudents();
+                                closeModal();
+                            }
+                        }
+                    ]
+                );
+            }
+
+            function populateStudentsQuizContext() {
+                const select = document.getElementById('students-quiz-context');
+                if (!select) return;
+                const current = select.value;
+                select.innerHTML = '<option value="latest">عرض أحدث نتيجة لكل طالب</option>';
+                allQuizzes.forEach(q => {
+                    const opt = document.createElement('option');
+                    opt.value = q.id;
+                    opt.textContent = `اختبار: ${q.title}`;
+                    select.appendChild(opt);
+                });
+                if (Array.from(select.options).some(o => o.value === current)) {
+                    select.value = current;
+                }
+            }
+
+            function findStudentSubmission(student, quizContext) {
+                const matchingSubs = allSubmissions.filter(sub => {
+                    const matchById = sub.studentRecordId && sub.studentRecordId === student.id;
+                    const matchByName = sub.studentName && sub.studentName.trim() === student.name.trim();
+                    const matchQuiz = quizContext === 'latest' || sub.quizId === quizContext;
+                    return (matchById || matchByName) && matchQuiz;
+                });
+                return matchingSubs.length > 0 ? matchingSubs[0] : null;
+            }
+
+            function renderStudentsTable() {
+                const tbody = document.getElementById('admin-students-tbody');
+                const badge = document.getElementById('students-count-badge');
+                if (!tbody || !badge) return;
+
+                const searchQuery = (document.getElementById('search-students-input')?.value || '').trim().toLowerCase();
+                const quizContext = document.getElementById('students-quiz-context')?.value || 'latest';
+
+                const filtered = allStudents.filter(s =>
+                    s.name.toLowerCase().includes(searchQuery) ||
+                    (s.academicId && s.academicId.toLowerCase().includes(searchQuery))
+                );
+
+                badge.textContent = `${filtered.length} طالب`;
+                tbody.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="py-12 text-center text-slate-400 font-bold">
+                                لا يوجد طلاب مسجلون حالياً. ارفع ملف Excel/CSV أو أضف الطلاب يدوياً من الأعلى.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                filtered.forEach((stu, index) => {
+                    const sub = findStudentSubmission(stu, quizContext);
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition-colors';
+
+                    const statusBadge = sub
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold ${sub.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                            <i class="ph-fill ph-check-circle"></i>
+                            ${sub.passed ? 'اختبر (ناجح)' : 'اختبر (لم يجتز)'}
+                           </span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">
+                            <i class="ph-bold ph-clock"></i>
+                            لم يختبر بعد
+                           </span>`;
+
+                    const scoreCell = sub
+                        ? `<div class="space-y-0.5">
+                            <div class="text-xs font-extrabold text-slate-800">${sub.quizTitle}</div>
+                            <div class="text-xs font-bold text-indigo-600">${sub.score} / ${sub.total} (${sub.percentage}%)</div>
+                           </div>`
+                        : `<span class="text-xs text-slate-400">-</span>`;
+
+                    const certBtn = sub
+                        ? `<button onclick="openCertificateForSubmission('${sub.id}')" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition-all">
+                            <i class="ph-bold ph-image text-sm"></i>
+                            <span>صورة النتيجة</span>
+                           </button>`
+                        : `<span class="text-[11px] text-slate-400">بانتظار الاختبار</span>`;
+
+                    tr.innerHTML = `
+                        <td class="py-3.5 px-4 text-xs font-bold text-slate-400">${index + 1}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-slate-800">${stu.name}</td>
+                        <td class="py-3.5 px-4 text-xs font-mono text-slate-500">${stu.academicId || '-'}</td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                        <td class="py-3.5 px-4">${scoreCell}</td>
+                        <td class="py-3.5 px-4 text-center">${certBtn}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button onclick="deleteSingleStudent('${stu.id}')" title="حذف الطالب" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                                <i class="ph-bold ph-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // ==========================================
+            // إعدادات بطاقة النتيجة المصورة وتوليدها على Canvas
+            // ==========================================
+            function loadCertSettingsUI() {
+                document.getElementById('cert-org-name').value = certSettings.orgName || 'منصة اختبرني';
+                document.getElementById('cert-stamp-text').value = certSettings.stampText || 'إدارة الاختبارات والتقييم الإلكتروني';
+                selectCertTheme(certSettings.theme || 'royal', false);
+
+                const logoPrev = document.getElementById('cert-logo-preview');
+                const btnRemLogo = document.getElementById('btn-remove-cert-logo');
+                if (certSettings.logoDataUrl) {
+                    logoPrev.src = certSettings.logoDataUrl;
+                    logoPrev.classList.remove('hidden');
+                    btnRemLogo.classList.remove('hidden');
+                } else {
+                    logoPrev.classList.add('hidden');
+                    btnRemLogo.classList.add('hidden');
+                }
+
+                const bgPrev = document.getElementById('cert-bg-preview');
+                const btnRemBg = document.getElementById('btn-remove-cert-bg');
+                if (certSettings.bgDataUrl) {
+                    bgPrev.src = certSettings.bgDataUrl;
+                    bgPrev.classList.remove('hidden');
+                    btnRemBg.classList.remove('hidden');
+                } else {
+                    bgPrev.classList.add('hidden');
+                    btnRemBg.classList.add('hidden');
+                }
+            }
+
+            function selectCertTheme(themeName, persist = true) {
+                certSettings.theme = themeName;
+                document.querySelectorAll('.cert-theme-btn').forEach(btn => {
+                    if (btn.dataset.theme === themeName) {
+                        btn.classList.add('border-indigo-600', 'bg-indigo-50/40');
+                        btn.classList.remove('border-slate-200');
+                    } else {
+                        btn.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+                        btn.classList.add('border-slate-200');
+                    }
+                });
+                if (persist) {
+                    localStorage.setItem(STORAGE_KEYS.CERT_SETTINGS, JSON.stringify(certSettings));
+                }
+            }
+
+            function handleCertImageUpload(event, targetType) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // ضغط الصورة لضمان حفظها بسلاسة في localStorage
+                    const img = new Image();
+                    img.onload = function() {
+                        const maxDim = targetType === 'logo' ? 300 : 1200;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const compressedDataUrl = canvas.toDataURL('image/png', 0.85);
+
+                        if (targetType === 'logo') {
+                            certSettings.logoDataUrl = compressedDataUrl;
+                        } else {
+                            certSettings.bgDataUrl = compressedDataUrl;
+                        }
+                        localStorage.setItem(STORAGE_KEYS.CERT_SETTINGS, JSON.stringify(certSettings));
+                        loadCertSettingsUI();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+                event.target.value = '';
+            }
+
+            function removeCertAsset(targetType) {
+                if (targetType === 'logo') certSettings.logoDataUrl = '';
+                if (targetType === 'bg') certSettings.bgDataUrl = '';
+                localStorage.setItem(STORAGE_KEYS.CERT_SETTINGS, JSON.stringify(certSettings));
+                loadCertSettingsUI();
+            }
+
+            function saveCertSettings() {
+                certSettings.orgName = document.getElementById('cert-org-name').value.trim() || 'منصة اختبرني';
+                certSettings.stampText = document.getElementById('cert-stamp-text').value.trim() || 'إدارة الاختبارات والتقييم الإلكتروني';
+                localStorage.setItem(STORAGE_KEYS.CERT_SETTINGS, JSON.stringify(certSettings));
+                showModal('تم الحفظ', 'تم حفظ إعدادات وتصميم بطاقة النتيجة المصورة بنجاح.', 'success');
+            }
+
+            function getGradeLabel(percentage) {
+                if (percentage >= 90) return 'ممتاز';
+                if (percentage >= 80) return 'جيد جداً';
+                if (percentage >= 70) return 'جيد';
+                if (percentage >= 60) return 'مقبول';
+                return 'يحتاج تحسين';
+            }
+
+            function getThemePalette(theme) {
+                const palettes = {
+                    royal: { primary: '#4f46e5', secondary: '#7c3aed', accent: '#f59e0b', bgLight: '#eef2ff', border: '#c7d2fe' },
+                    emerald: { primary: '#059669', secondary: '#0d9488', accent: '#d97706', bgLight: '#ecfdf5', border: '#a7f3d0' },
+                    gold: { primary: '#1e293b', secondary: '#0f172a', accent: '#d97706', bgLight: '#fffbeb', border: '#fde68a' },
+                    ocean: { primary: '#0284c7', secondary: '#1d4ed8', accent: '#0ea5e9', bgLight: '#f0f9ff', border: '#bae6fd' }
+                };
+                return palettes[theme] || palettes.royal;
+            }
+
+            function loadImageAsync(src) {
+                return new Promise(resolve => {
+                    if (!src) return resolve(null);
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => resolve(null);
+                    img.src = src;
+                });
+            }
+
+            async function generateResultCertificateImage(subData) {
+                const canvas = document.createElement('canvas');
+                const W = 1200;
+                const H = 760;
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
+
+                const palette = getThemePalette(certSettings.theme);
+                const bgImg = await loadImageAsync(certSettings.bgDataUrl);
+                const logoImg = await loadImageAsync(certSettings.logoDataUrl);
+
+                // 1. الخلفية الأساسية
+                if (bgImg) {
+                    ctx.drawImage(bgImg, 0, 0, W, H);
+                    // طبقة شفافة خفيفة لضمان وضوح النصوص فوق أي صورة خلفية
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+                    ctx.fillRect(45, 45, W - 90, H - 90);
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, W, H);
+
+                    // تدرج علوي زخرفي
+                    const headerGrad = ctx.createLinearGradient(0, 0, W, 210);
+                    headerGrad.addColorStop(0, palette.primary);
+                    headerGrad.addColorStop(1, palette.secondary);
+                    ctx.fillStyle = headerGrad;
+                    ctx.fillRect(0, 0, W, 195);
+
+                    // إطار خارجي مزدوج أنيق
+                    ctx.strokeStyle = palette.border;
+                    ctx.lineWidth = 6;
+                    ctx.strokeRect(24, 24, W - 48, H - 48);
+
+                    ctx.strokeStyle = palette.accent;
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(36, 36, W - 72, H - 72);
+                }
+
+                // 2. الشعار واسم المنصة في الأعلى
+                ctx.textAlign = 'center';
+                ctx.direction = 'rtl';
+
+                const isCustomBg = Boolean(bgImg);
+                let headerTextY = 92;
+
+                if (logoImg) {
+                    const logoSize = 74;
+                    ctx.drawImage(logoImg, (W / 2) - (logoSize / 2), 48, logoSize, logoSize);
+                    headerTextY = 152;
+                }
+
+                ctx.fillStyle = isCustomBg ? palette.primary : '#ffffff';
+                ctx.font = '900 34px Tajawal, sans-serif';
+                ctx.fillText(certSettings.orgName || 'منصة اختبرني', W / 2, headerTextY);
+
+                ctx.fillStyle = isCustomBg ? '#475569' : 'rgba(255, 255, 255, 0.9)';
+                ctx.font = '700 20px Tajawal, sans-serif';
+                ctx.fillText('إشعار نتيجة اختبار إلكتروني معتمد', W / 2, headerTextY + 36);
+
+                // 3. اسم الطالب وعنوان الاختبار
+                ctx.fillStyle = '#64748b';
+                ctx.font = '700 22px Tajawal, sans-serif';
+                ctx.fillText('يشهد بأن الطالب / الطالبة:', W / 2, 260);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 44px Tajawal, sans-serif';
+                ctx.fillText(subData.studentName, W / 2, 318);
+
+                // خط فاصل ذهبي تحت الاسم
+                ctx.strokeStyle = palette.accent;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(W / 2 - 220, 338);
+                ctx.lineTo(W / 2 + 220, 338);
+                ctx.stroke();
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '700 22px Tajawal, sans-serif';
+                ctx.fillText(`قد أتم أداء اختبار: "${subData.quizTitle}"`, W / 2, 385);
+
+                // 4. بطاقات الدرجة والنسبة والتقدير والحالة
+                const boxY = 425;
+                const boxH = 145;
+                const boxW = 240;
+                const gap = 28;
+                const startX = (W - (boxW * 4 + gap * 3)) / 2;
+
+                const stats = [
+                    { label: 'الدرجة المستحقة', value: `${subData.score} / ${subData.total}`, color: palette.primary },
+                    { label: 'النسبة المئوية', value: `${subData.percentage}%`, color: palette.secondary },
+                    { label: 'التقدير العام', value: getGradeLabel(subData.percentage), color: '#d97706' },
+                    {
+                        label: 'حالة الاجتياز',
+                        value: subData.passed ? 'ناجح ✓' : 'لم يجتز ✕',
+                        color: subData.passed ? '#059669' : '#e11d48'
+                    }
+                ];
+
+                stats.forEach((st, idx) => {
+                    const bx = startX + idx * (boxW + gap);
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.roundRect(bx, boxY, boxW, boxH, 20);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '700 18px Tajawal, sans-serif';
+                    ctx.fillText(st.label, bx + boxW / 2, boxY + 46);
+
+                    ctx.fillStyle = st.color;
+                    ctx.font = '900 32px Tajawal, sans-serif';
+                    ctx.fillText(st.value, bx + boxW / 2, boxY + 104);
+                });
+
+                // 5. التذييل (التاريخ + ختم الاعتماد)
+                const dateFormatted = new Date(subData.submittedAt || Date.now()).toLocaleDateString('ar-SA', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#475569';
+                ctx.font = '700 19px Tajawal, sans-serif';
+                ctx.fillText(`تاريخ الإصدار: ${dateFormatted}`, W - 85, 655);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = palette.primary;
+                ctx.font = '800 20px Tajawal, sans-serif';
+                ctx.fillText(certSettings.stampText || 'إدارة الاختبارات والتقييم الإلكتروني', 85, 655);
+
+                // دائرة ختم رسمي
+                ctx.save();
+                ctx.strokeStyle = palette.primary;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(170, 650, 44, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.arc(170, 650, 36, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                const dataUrl = canvas.toDataURL('image/png');
+                document.getElementById('generated-cert-img').src = dataUrl;
+                currentCertDownloadFilename = `نتيجة-${subData.studentName.replace(/\s+/g, '_')}.png`;
+                document.getElementById('certificate-modal').classList.remove('hidden');
+            }
+
+            function openCertificateForSubmission(subId) {
+                const sub = allSubmissions.find(s => s.id === subId);
+                if (!sub) return;
+                generateResultCertificateImage(sub);
+            }
+
+            function openLatestStudentCertificate() {
+                if (!lastSubmissionRecord) return;
+                generateResultCertificateImage(lastSubmissionRecord);
+            }
+
+            function previewSampleCertificate() {
+                certSettings.orgName = document.getElementById('cert-org-name').value.trim() || 'منصة اختبرني';
+                certSettings.stampText = document.getElementById('cert-stamp-text').value.trim() || 'إدارة الاختبارات والتقييم الإلكتروني';
+                generateResultCertificateImage({
+                    studentName: 'أحمد بن محمد العتيبي',
+                    quizTitle: 'الاختبار التجريبي الشامل',
+                    score: 9,
+                    total: 10,
+                    percentage: 90,
+                    passed: true,
+                    submittedAt: Date.now()
+                });
+            }
+
+            function closeCertificateModal() {
+                document.getElementById('certificate-modal').classList.add('hidden');
+            }
+
+            function downloadGeneratedCertificate() {
+                const imgSrc = document.getElementById('generated-cert-img').src;
+                if (!imgSrc) return;
+                const a = document.createElement('a');
+                a.href = imgSrc;
+                a.download = currentCertDownloadFilename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        </script>
+        <section id="view-admin-results-table-patch" class="hidden"></section>
+        <!-- ========================================== -->
+        <!-- 3. واجهة أداء الاختبار التفاعلية           -->
+        <!-- ========================================== -->
+        <section id="view-quiz" class="hidden fade-in max-w-4xl mx-auto space-y-6">
+<!-- ... existing code ... -->
+                    <td class="py-3.5 px-4 text-xs text-slate-400">${dateStr}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="openCertificateForSubmission('${sub.id}')" title="عرض وتحميل صورة النتيجة" class="px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-xs inline-flex items-center gap-1 transition-colors">
+                                <i class="ph-bold ph-image"></i>
+                                <span>صورة</span>
+                            </button>
+                            <button onclick="deleteSingleSubmission('${sub.id}')" title="حذف النتيجة" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                                <i class="ph-bold ph-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+// ... existing code ...
+        // ==========================================
+        // بدء الاختبار بواسطة الطالب (اختيار من جدول الطلاب أو كتابة الاسم)
+        // ==========================================
+        function promptStudentName(quizId) {
+            const quiz = allQuizzes.find(q => q.id === quizId);
+            if (!quiz) return;
+
+            pendingQuizId = quizId;
+            currentStudentRecordId = null;
+            document.getElementById('pending-quiz-title-label').textContent = quiz.title;
+
+            const selectBox = document.getElementById('registered-student-select-box');
+            const dropdown = document.getElementById('registered-student-dropdown');
+            const manualBox = document.getElementById('manual-student-input-box');
+            const manualInput = document.getElementById('student-name-input');
+
+            if (allStudents.length > 0) {
+                selectBox.classList.remove('hidden');
+                dropdown.innerHTML = '<option value="">-- اختر اسمك من قائمة الطلاب المسجلين --</option>';
+                allStudents.forEach(stu => {
+                    const opt = document.createElement('option');
+                    opt.value = stu.id;
+                    opt.textContent = stu.academicId ? `${stu.name} (${stu.academicId})` : stu.name;
+                    dropdown.appendChild(opt);
+                });
+                const otherOpt = document.createElement('option');
+                otherOpt.value = '__other__';
+                otherOpt.textContent = 'اسم غير مدرج بالقائمة (كتابة الاسم يدوياً)';
+                dropdown.appendChild(otherOpt);
+
+                manualBox.classList.add('hidden');
+                manualInput.required = false;
+                manualInput.value = '';
+            } else {
+                selectBox.classList.add('hidden');
+                manualBox.classList.remove('hidden');
+                manualInput.required = true;
+                manualInput.value = currentStudentName || '';
+                setTimeout(() => manualInput.focus(), 100);
+            }
+
+            document.getElementById('student-name-modal').classList.remove('hidden');
+        }
+
+        function onRegisteredStudentSelect() {
+            const dropdown = document.getElementById('registered-student-dropdown');
+            const manualBox = document.getElementById('manual-student-input-box');
+            const manualInput = document.getElementById('student-name-input');
+
+            if (dropdown.value === '__other__') {
+                manualBox.classList.remove('hidden');
+                manualInput.required = true;
+                manualInput.value = '';
+                manualInput.focus();
+            } else {
+                manualBox.classList.add('hidden');
+                manualInput.required = false;
+            }
+        }
+
+        function closeStudentNameModal() {
+            document.getElementById('student-name-modal').classList.add('hidden');
+        }
+
+        function confirmStartQuizWithName(e) {
+            e.preventDefault();
+            const dropdown = document.getElementById('registered-student-dropdown');
+            const manualInput = document.getElementById('student-name-input');
+
+            if (allStudents.length > 0 && dropdown.value && dropdown.value !== '__other__') {
+                const stu = allStudents.find(s => s.id === dropdown.value);
+                if (!stu) return;
+                currentStudentName = stu.name;
+                currentStudentRecordId = stu.id;
+            } else {
+                const nameVal = manualInput.value.trim();
+                if (!nameVal) {
+                    showModal('تنبيه', 'يرجى اختيار اسمك من القائمة أو كتابته لبدء الاختبار.', 'warning');
+                    return;
+                }
+                currentStudentName = nameVal;
+                const matched = allStudents.find(s => s.name.trim() === nameVal);
+                currentStudentRecordId = matched ? matched.id : null;
+            }
+
+            closeStudentNameModal();
+            startQuiz(pendingQuizId);
+        }
+
+        function startQuiz(quizId) {
+// ... existing code ...
+            // حفظ النتيجة في سجل الأدمن
+            const submissionRecord = {
+                id: 'sub-' + Date.now(),
+                quizId: activeQuiz.id,
+                quizTitle: activeQuiz.title,
+                studentRecordId: currentStudentRecordId,
+                studentName: currentStudentName || 'طالب',
+                score: correctCount,
+                total: total,
+                percentage: percentage,
+                passed: passed,
+                submittedAt: Date.now()
+            };
+            lastSubmissionRecord = submissionRecord;
+            allSubmissions.unshift(submissionRecord);
+            persistSubmissions();
+
+            // تحديث شاشة النتيجة
+// ... existing code ...
