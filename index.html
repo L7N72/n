@@ -3,362 +3,903 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة اختبرني - نظام الاختبارات وكشف الرصد</title>
+  <title>منصة اختبرني | نظام الاختبارات وكشف الرصد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
-      theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif'] } } }
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] },
+          colors: {
+            primary: {
+              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe',
+              500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3'
+            }
+          }
+        }
+      }
     }
   </script>
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; color: #0f172a; margin: 0; }
-    .page-view { display: none; }
-    .page-view.active { display: block; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      overflow-x: hidden;
+    }
 
-    /* تنسيق كشف الرصد المطابق تماماً للصورة */
-    .exact-sheet-wrapper {
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+
+    .burger-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .burger-btn:hover {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .burger-line {
+      width: 22px;
+      height: 2.8px;
+      border-radius: 999px;
+      background: #1e293b;
+      transition: transform 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.2s ease, background-color 0.25s ease;
+      transform-origin: center;
+    }
+    .burger-btn.active .b-line-1 {
+      transform: translateY(7.8px) rotate(45deg);
+      background: #4f46e5;
+    }
+    .burger-btn.active .b-line-2 {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    .burger-btn.active .b-line-3 {
+      transform: translateY(-7.8px) rotate(-45deg);
+      background: #4f46e5;
+    }
+
+    .nav-backdrop {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 900;
+      display: none;
+    }
+    .nav-backdrop.open { display: block; }
+
+    .nav-drawer {
+      position: fixed;
+      top: 64px;
+      right: 0;
+      bottom: 0;
+      width: 290px;
+      max-width: 85vw;
+      background: #ffffff;
+      border-left: 1px solid #e2e8f0;
+      box-shadow: -12px 0 30px rgba(15, 23, 42, 0.16);
+      z-index: 950;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+    .nav-drawer.open { transform: translateX(0); }
+
+    .nav-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: right;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .nav-item-btn:hover {
+      background: #eef2ff;
+      color: #4338ca;
+      transform: translateX(-3px);
+    }
+    .nav-item-btn.danger { color: #dc2626; }
+    .nav-item-btn.danger:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: fadeUp 0.25s ease-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* كشف الرصد المطابق تماماً للصورة IMG_3258.jpeg */
+    .exact-sheet-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
       background: #ffffff;
       color: #000000;
-      border: 2px solid #000000;
-      padding: 16px;
+      border: 1.5px solid #000000;
+      padding: 12px 14px 16px;
       font-family: 'Cairo', sans-serif;
-      max-width: 850px;
-      margin: 0 auto;
     }
-    .sheet-header {
+    .exact-top-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      padding-bottom: 10px;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 6px;
     }
-    .brand-section {
+    .exact-meta-tbl {
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #000000;
+    }
+    .exact-meta-tbl td {
+      padding: 1px 4px;
+      line-height: 1.38;
+    }
+    .exact-meta-lbl {
+      width: 112px;
+      text-align: right;
+    }
+    .exact-meta-sep {
+      width: 12px;
       text-align: center;
-      width: 45%;
     }
-    .dots-grid {
+    .exact-meta-val {
+      text-align: right;
+      font-weight: 800;
+    }
+    .exact-moe-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 225px;
+    }
+    .exact-dots {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
-      gap: 4px;
-      width: 90px;
-      margin: 0 auto 6px;
+      gap: 3px;
+      padding: 2px 4px;
     }
-    .dot { width: 6px; height: 6px; background: #000000; border-radius: 50%; }
-    .dot.empty { background: transparent; }
-
-    .meta-table {
-      border-collapse: collapse;
-      font-size: 13px;
-      font-weight: 800;
-      width: 50%;
+    .exact-dots span {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #000000;
+      display: block;
     }
-    .meta-table td {
-      padding: 3px 6px;
-      border: none;
-    }
-    .meta-label { width: 45%; text-align: right; }
-    .meta-colon { width: 5%; text-align: center; }
-    .meta-value { width: 50%; text-align: center; font-weight: 900; }
-
-    .data-table {
+    .exact-roster-tbl {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      margin-top: 6px;
+      color: #000000;
     }
-    .data-table th, .data-table td {
-      border: 1.5px solid #000000;
-      padding: 6px 8px;
+    .exact-roster-tbl th,
+    .exact-roster-tbl td {
+      border: 1px solid #000000;
+      padding: 3px 6px;
       text-align: center;
-      font-weight: 800;
+      vertical-align: middle;
+      height: 26px;
     }
-    .data-table th {
-      background-color: #ffffff;
-      font-weight: 900;
+    .exact-roster-tbl th {
+      font-weight: 800;
+      font-size: 11.5px;
+      line-height: 1.22;
+      background: #ffffff;
     }
 
     @media print {
-      body { background: #ffffff; padding: 0; }
-      .no-print { display: none !important; }
-      .exact-sheet-wrapper { border: 2px solid #000000; max-width: 100%; width: 100%; margin: 0; padding: 10px; }
+      .no-print, .topbar, .nav-backdrop, .nav-drawer { display: none !important; }
+      body { background: #ffffff !important; margin: 0; padding: 0; }
+      .exact-sheet-wrap { border: 1.5px solid #000 !important; max-width: 100% !important; box-shadow: none !important; }
     }
   </style>
 </head>
-<body class="p-4 sm:p-6">
+<body>
 
-  <!-- شريط التنقل النظيف -->
-  <nav class="no-print mb-6 flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto">
-    <div class="flex flex-wrap gap-2">
-      <button onclick="showPage('exams')" class="px-4 py-2 rounded-xl font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">قسم الاختبارات</button>
-      <button onclick="showPage('students')" class="px-4 py-2 rounded-xl font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">جدول الطلاب</button>
-      <button onclick="showPage('results')" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">نتائج الاختبارات (كشف الرصد)</button>
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="flex items-center gap-3">
+      <button id="burgerToggle" type="button" class="burger-btn" aria-label="فتح القائمة">
+        <span class="burger-line b-line-1"></span>
+        <span class="burger-line b-line-2"></span>
+        <span class="burger-line b-line-3"></span>
+      </button>
+
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 text-right bg-transparent border-0 cursor-pointer p-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center font-black text-xl shadow">أ</div>
+        <div>
+          <span class="font-extrabold text-lg text-slate-900 block leading-none">منصة اختبرني</span>
+          <span id="roleSubtitle" class="text-[11px] font-bold text-slate-400">نظام الاختبارات الإلكترونية</span>
+        </div>
+      </button>
     </div>
-  </nav>
 
-  <main>
-    <!-- 1. قسم الاختبارات -->
-    <section id="page-exams" class="page-view active max-w-4xl mx-auto">
-      <div class="mb-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h2 class="text-xl font-black mb-4">إضافة اختبار جديد</h2>
-        <div class="space-y-4">
-          <div>
-            <input type="text" id="examTitle" oninput="hideInlineErrors()" placeholder="عنوان الاختبار (مثال: اختبار المهارات الرقمية)" class="w-full p-3 border rounded-xl">
-            <p id="err-examTitle" class="text-red-600 text-xs font-bold mt-1 hidden">يرجى كتابة عنوان الاختبار هنا</p>
+    <div class="flex items-center gap-2">
+      <span id="adminBadge" class="hidden items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-extrabold">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> وضع الأدمن
+      </span>
+    </div>
+  </header>
+
+  <!-- خلفية إغلاق القائمة -->
+  <div id="navBackdrop" class="nav-backdrop"></div>
+
+  <!-- القائمة الجانبية -->
+  <aside id="navDrawer" class="nav-drawer">
+    <div class="overflow-y-auto">
+      <div class="pb-3 mb-3 border-b border-slate-100 flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-500">القائمة الرئيسية</span>
+        <span id="drawerRolePill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">زائر / طالب</span>
+      </div>
+      <div id="drawerMenuItems" class="space-y-1"></div>
+    </div>
+    <div class="pt-4 border-t border-slate-100 text-center">
+      <p class="text-xs text-slate-400 font-semibold">منصة اختبرني &copy; 2026</p>
+    </div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- الصفحة الرئيسية -->
+    <section id="page-home" class="page-view active space-y-8">
+      <div class="bg-gradient-to-l from-primary-700 via-primary-600 to-indigo-600 rounded-3xl p-8 sm:p-12 text-white shadow-xl">
+        <div class="max-w-2xl space-y-4">
+          <span class="inline-block bg-white/15 border border-white/20 text-xs font-bold px-3.5 py-1.5 rounded-full">منصة اختبارات إلكترونية متكاملة</span>
+          <h1 class="text-3xl sm:text-4xl font-black leading-tight">اختبر معرفتك وتابع نتيجتك الفورية بكل سهولة</h1>
+          <p class="text-primary-100 text-sm sm:text-base leading-relaxed">افتح القائمة من الثلاث خطوط بالأعلى للانتقال إلى الصفحة الرئيسية أو قسم الاختبارات، أو سجل دخولك كأدمن لإضافة الاختبارات وإدارة الطلاب وكشف الرصد.</p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button type="button" onclick="openPage('exams')" class="bg-white text-primary-700 hover:bg-primary-50 font-extrabold px-6 py-3 rounded-xl shadow transition">قسم الاختبارات</button>
+            <button type="button" id="heroLoginBtn" onclick="openPage('login')" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold px-5 py-3 rounded-xl transition">دخول الأدمن</button>
           </div>
-          
-          <div id="questionsBuilder" class="space-y-4"></div>
-
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="addQuestionField('mcq')" class="px-4 py-2 bg-indigo-50 text-indigo-700 font-bold rounded-xl text-sm hover:bg-indigo-100">+ سؤال اختيار من متعدد</button>
-            <button type="button" onclick="addQuestionField('tf')" class="px-4 py-2 bg-emerald-50 text-emerald-700 font-bold rounded-xl text-sm hover:bg-emerald-100">+ سؤال صح وخطأ</button>
-          </div>
-          <p id="err-questions" class="text-red-600 text-xs font-bold hidden">يرجى إكمال جميع نصوص الأسئلة والخيارات</p>
-
-          <button onclick="saveExam()" class="w-full bg-indigo-600 text-white font-black p-3.5 rounded-xl hover:bg-indigo-700">حفظ ونشر الاختبار</button>
         </div>
       </div>
 
-      <h2 class="text-xl font-black mb-3">قسم الاختبارات المنشورة</h2>
-      <div id="examsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- 2. جدول الطلاب -->
-    <section id="page-students" class="page-view max-w-4xl mx-auto">
-      <div class="mb-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-          <h2 class="text-xl font-black">إضافة طالب إلى الجدول</h2>
-          <div class="flex gap-2">
-            <button onclick="downloadExcelTemplate()" class="px-3 py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-200">تحميل قالب Excel</button>
-            <label class="px-3 py-2 bg-indigo-600 text-white font-bold rounded-xl text-xs cursor-pointer hover:bg-indigo-700">
-              رفع ملف طلاب (Excel/CSV)
-              <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
-            </label>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center font-black text-xl">📝</div>
+          <div>
+            <p class="text-xs font-bold text-slate-400">الاختبارات المنشورة</p>
+            <p id="countExams" class="text-2xl font-black text-slate-900">0</p>
           </div>
         </div>
-
-        <div class="space-y-3">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-xl">👥</div>
           <div>
-            <input type="text" id="stuName" oninput="hideInlineErrors()" placeholder="اسم الطالب الكامل" class="w-full p-3 border rounded-xl">
-            <p id="err-stuName" class="text-red-600 text-xs font-bold mt-1 hidden">يرجى كتابة اسم الطالب هنا</p>
+            <p class="text-xs font-bold text-slate-400">الطلاب المسجلون</p>
+            <p id="countStudents" class="text-2xl font-black text-slate-900">0</p>
           </div>
-          <div>
-            <input type="text" id="stuId" oninput="hideInlineErrors()" placeholder="رقم الهوية" class="w-full p-3 border rounded-xl">
-            <p id="err-stuId" class="text-red-600 text-xs font-bold mt-1 hidden">يرجى إدخال رقم الهوية هنا</p>
-          </div>
-          <div>
-            <select id="stuClass" onchange="hideInlineErrors()" class="w-full p-3 border rounded-xl font-bold bg-white">
-              <option value="">-- اختر الصف / الفصل --</option>
-              <option value="2/1">ثانية / 1</option>
-              <option value="2/2">ثانية / 2</option>
-              <option value="2/3">ثانية / 3</option>
-              <option value="2/4">ثانية / 4</option>
-              <option value="2/5">ثانية / 5</option>
-              <option value="2/6">ثانية / 6</option>
-              <option value="2/7">ثانية / 7</option>
-              <option value="2/8">ثانية / 8</option>
-              <option value="2/9">ثانية / 9</option>
-              <option value="2/10">ثانية / 10</option>
-            </select>
-            <p id="err-stuClass" class="text-red-600 text-xs font-bold mt-1 hidden">يرجى اختيار الفصل من القائمة</p>
-          </div>
-          <button onclick="addStudent()" class="w-full bg-emerald-600 text-white font-black p-3.5 rounded-xl hover:bg-emerald-700">+ إضافة طالب</button>
         </div>
-      </div>
-
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-          <input type="text" id="searchStudentInput" oninput="renderStudentsManage()" placeholder="ابحث بالاسم أو رقم الهوية أو الفصل..." class="p-2.5 border rounded-xl text-sm w-full sm:w-72">
-          <button onclick="clearAllStudents()" class="text-red-600 text-sm font-bold hover:underline">حذف جميع الطلاب</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="border-b-2 border-slate-200 text-slate-600 text-sm">
-                <th class="p-3">#</th>
-                <th class="p-3">اسم الطالب</th>
-                <th class="p-3">رقم الهوية</th>
-                <th class="p-3">الصف / الفصل</th>
-                <th class="p-3">إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="studentsManageBody"></tbody>
-          </table>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-black text-xl">🏆</div>
+          <div>
+            <p class="text-xs font-bold text-slate-400">النتائج المسجلة</p>
+            <p id="countResults" class="text-2xl font-black text-slate-900">0</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. كشف الرصد المطابق للصورة تماماً -->
-    <section id="page-results" class="page-view">
-      <div class="no-print max-w-4xl mx-auto mb-4 flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200">
-        <div class="flex items-center gap-2">
-          <label class="font-bold text-sm">الفصل:</label>
-          <select id="filterClassSelect" onchange="renderRoster()" class="p-2 border rounded-xl font-bold text-sm bg-slate-50">
-            <option value="10">10 (الكل)</option>
-            <option value="2/1">ثانية / 1</option>
-            <option value="2/2">ثانية / 2</option>
-            <option value="2/3">ثانية / 3</option>
-            <option value="2/4">ثانية / 4</option>
-            <option value="2/5">ثانية / 5</option>
-            <option value="2/6">ثانية / 6</option>
-            <option value="2/7">ثانية / 7</option>
-            <option value="2/8">ثانية / 8</option>
-            <option value="2/9">ثانية / 9</option>
-            <option value="2/10">ثانية / 10</option>
-          </select>
+    <!-- قسم الاختبارات -->
+    <section id="page-exams" class="page-view space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">قسم الاختبارات</h2>
+          <p class="text-sm text-slate-500">اختر الاختبار المطلوب لبدء الحل (مسموح بمحاولة واحدة لكل طالب)</p>
+        </div>
+        <button type="button" id="addExamTopBtn" onclick="openCreateExamForm()" class="hidden bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow transition">+ إضافة اختبار جديد</button>
+      </div>
+      <div id="examsListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- تسجيل دخول الأدمن -->
+    <section id="page-login" class="page-view max-w-md mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200 p-7 sm:p-8 shadow-lg space-y-5">
+        <div class="text-center space-y-1.5">
+          <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mx-auto text-2xl font-black">🔐</div>
+          <h2 class="text-2xl font-black text-slate-900">تسجيل دخول الأدمن</h2>
+          <p class="text-xs text-slate-500">أدخل البريد الإلكتروني وكلمة المرور لإدارة الاختبارات والطلاب</p>
+        </div>
+        <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني للأدمن</label>
+            <input id="adminEmailInput" type="email" required placeholder="admin@exam.com" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm text-left">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+            <input id="adminPassInput" type="password" required placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm text-left">
+          </div>
+          <p id="loginErrorBox" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-lg text-center"></p>
+          <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl shadow transition">تسجيل الدخول</button>
+        </form>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center space-y-1.5">
+          <p class="text-[11px] text-slate-500 font-bold">بيانات الدخول الافتراضية:</p>
+          <p class="text-xs font-mono text-slate-700" dir="ltr">admin@exam.com / Admin@1234</p>
+          <button type="button" onclick="fillAdminDemo()" class="text-xs font-extrabold text-primary-600 hover:underline">تعبئة تلقائية سريعة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- إضافة / تعديل اختبار -->
+    <section id="page-create-exam" class="page-view max-w-4xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h2 id="examBuilderHeading" class="text-2xl font-black text-slate-900">إضافة اختبار جديد</h2>
+          <button type="button" onclick="resetExamBuilder()" class="text-xs font-bold text-slate-500 hover:text-slate-800">تفريغ النموذج</button>
+        </div>
+
+        <input type="hidden" id="editExamIdInput" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">عنوان الاختبار *</label>
+            <input id="newExamTitle" oninput="clearInlineErrors()" type="text" placeholder="مثال: اختبار الفترة الأولى - المهارات الرقمية" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm">
+            <p id="err-newExamTitle" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة عنوان الاختبار هنا</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">المدة (بالدقائق)</label>
+            <input id="newExamDuration" type="number" min="1" max="180" value="15" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">وصف الاختبار (اختياري)</label>
+            <input id="newExamDesc" type="text" placeholder="تعليمات للطلاب" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">نسبة النجاح (%)</label>
+            <input id="newExamPass" type="number" min="1" max="100" value="60" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm">
+          </div>
+        </div>
+
+        <div class="space-y-4 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-slate-800">الأسئلة (<span id="questionsCounter">0</span>)</h3>
+            <div class="flex gap-2">
+              <button type="button" onclick="appendQuestion('mcq')" class="bg-primary-50 text-primary-700 hover:bg-primary-100 font-bold px-3.5 py-2 rounded-xl text-xs transition">+ سؤال اختيار من متعدد</button>
+              <button type="button" onclick="appendQuestion('tf')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold px-3.5 py-2 rounded-xl text-xs transition">+ سؤال صح وخطأ</button>
+            </div>
+          </div>
+          <div id="questionsListArea" class="space-y-4"></div>
+          <p id="err-examQuestions" class="hidden text-xs font-bold text-red-600">يرجى إكمال نص السؤال وجميع الخيارات المطلوبة</p>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+          <button type="button" onclick="openPage('exams')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">إلغاء</button>
+          <button type="button" onclick="saveExamData()" class="bg-primary-600 hover:bg-primary-700 text-white font-extrabold px-7 py-2.5 rounded-xl shadow transition">حفظ ونشر الاختبار</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- جدول الطلاب -->
+    <section id="page-students" class="page-view space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">جدول الطلاب</h2>
+          <p class="text-sm text-slate-500">ارفع ملف الطلاب أو أضفهم يدوياً للتحقق التلقائي وسحب بياناتهم عند الاختبار</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="downloadOfficialHtml()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-emerald-700">تصدير الكشف (مطابق للصورة)</button>
-          <button onclick="window.print()" class="bg-slate-800 text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-slate-900">طباعة / حفظ PDF</button>
-          <button onclick="clearAllResults()" class="bg-red-50 text-red-600 px-3 py-2 rounded-xl font-bold text-sm hover:bg-red-100">مسح السجل</button>
+          <button type="button" onclick="downloadSampleSheet()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">تحميل قالب Excel</button>
+          <label class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow transition">
+            رفع ملف طلاب (XLSX / CSV)
+            <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importStudentsFile(event)" class="hidden">
+          </label>
         </div>
       </div>
 
-      <!-- قالب الكشف المطابق تماماً للصورة -->
-      <div id="officialSheetContent" class="exact-sheet-wrapper">
-        <div class="sheet-header">
-          <div class="brand-section">
-            <div class="dots-grid">
-              <div class="dot"></div><div class="dot"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot"></div><div class="dot"></div>
-              <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-              <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-              <div class="dot empty"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot empty"></div>
-            </div>
-            <div class="font-black text-xl tracking-wide">وزارة التعليم</div>
-            <div class="text-xs font-bold tracking-wider mb-2">Ministry of Education</div>
-            <div class="text-sm font-black pt-1">كشف رصد درجات مادة المهارات الرقمية</div>
-          </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3 items-start">
+        <div class="sm:col-span-2">
+          <input id="stuNameInput" oninput="clearInlineErrors()" type="text" placeholder="اسم الطالب الكامل *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary-600 focus:outline-none">
+          <p id="err-stuNameInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة الاسم هنا</p>
+        </div>
+        <div>
+          <input id="stuNationalIdInput" oninput="clearInlineErrors()" type="text" placeholder="رقم الهوية *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary-600 focus:outline-none">
+          <p id="err-stuNationalIdInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة رقم الهوية هنا</p>
+        </div>
+        <div>
+          <select id="stuGradeInput" onchange="clearInlineErrors()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:border-primary-600 focus:outline-none">
+            <option value="">-- اختر الفصل --</option>
+            <option value="2/1">2/1</option>
+            <option value="2/2">2/2</option>
+            <option value="2/3">2/3</option>
+            <option value="2/4">2/4</option>
+            <option value="2/5">2/5</option>
+            <option value="2/6">2/6</option>
+            <option value="2/7">2/7</option>
+            <option value="2/8">2/8</option>
+            <option value="2/9">2/9</option>
+            <option value="2/10">2/10</option>
+          </select>
+          <p id="err-stuGradeInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى اختيار الفصل هنا</p>
+        </div>
+        <button type="button" onclick="addStudentRow()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition">+ إضافة طالب</button>
+      </div>
+      <p id="fileImportStatus" class="hidden text-xs font-bold text-red-600"></p>
 
-          <table class="meta-table">
-            <tr>
-              <td class="meta-label">فترة : الأولى</td>
-              <td class="meta-colon">:</td>
-              <td class="meta-value">1447-1448</td>
-            </tr>
-            <tr>
-              <td class="meta-label">الفصل الدراسي</td>
-              <td class="meta-colon">:</td>
-              <td class="meta-value">الفصل الأول</td>
-            </tr>
-            <tr>
-              <td class="meta-label">الصف</td>
-              <td class="meta-colon">:</td>
-              <td class="meta-value">الثاني المتوسط</td>
-            </tr>
-            <tr>
-              <td class="meta-label">القسم</td>
-              <td class="meta-colon">:</td>
-              <td class="meta-value">التعليم العام</td>
-            </tr>
-            <tr>
-              <td class="meta-label">النظام الدراسي</td>
-              <td class="meta-colon">:</td>
-              <td class="meta-value">منتظم</td>
-            </tr>
-            <tr>
-              <td class="meta-label">الفصل</td>
-              <td class="meta-colon">:</td>
-              <td class="meta-value" id="sheetClassDisplay">10</td>
-            </tr>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <input id="stuSearchBox" oninput="renderStudentsRows()" type="text" placeholder="ابحث بالاسم أو رقم الهوية أو الفصل..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs w-72 focus:border-primary-600 focus:outline-none">
+          <button type="button" onclick="wipeStudentsRows()" class="text-xs font-bold text-red-600 hover:underline">حذف جميع الطلاب</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+              <tr>
+                <th class="p-3.5">#</th>
+                <th class="p-3.5">اسم الطالب</th>
+                <th class="p-3.5">رقم الهوية</th>
+                <th class="p-3.5">الصف / الفصل</th>
+                <th class="p-3.5">الحالة</th>
+                <th class="p-3.5">آخر درجة</th>
+                <th class="p-3.5">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="studentsRowsBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+      </div>
+    </section>
 
-        <table class="data-table">
+    <!-- نتائج الاختبارات (مطابقة تماماً للصورة IMG_3258.jpeg) -->
+    <section id="page-results" class="page-view space-y-5">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl font-black text-slate-900">نتائج الاختبارات</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="rosterClassFilter" onchange="renderExactSheet()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+            <option value="ALL">جميع الفصول (10)</option>
+            <option value="2/1">2/1</option>
+            <option value="2/2">2/2</option>
+            <option value="2/3">2/3</option>
+            <option value="2/4">2/4</option>
+            <option value="2/5">2/5</option>
+            <option value="2/6">2/6</option>
+            <option value="2/7">2/7</option>
+            <option value="2/8">2/8</option>
+            <option value="2/9">2/9</option>
+            <option value="2/10">2/10</option>
+          </select>
+          <button type="button" onclick="downloadOfficialSheetFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">تصدير الكشف (مطابق للصورة)</button>
+          <button type="button" onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة</button>
+          <button type="button" onclick="wipeResultsRows()" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-4 py-2 rounded-xl text-xs transition">مسح النتائج</button>
+        </div>
+      </div>
+
+      <div id="officialSheetWrap" class="exact-sheet-wrap shadow-sm">
+        <div class="exact-top-header">
+          <table class="exact-meta-tbl">
+            <tr>
+              <td class="exact-meta-lbl">فترة : الأولى</td>
+              <td class="exact-meta-sep">:</td>
+              <td class="exact-meta-val">1447-1448</td>
+            </tr>
+            <tr>
+              <td class="exact-meta-lbl">الفصل الدراسي</td>
+              <td class="exact-meta-sep">:</td>
+              <td class="exact-meta-val">الفصل الأول</td>
+            </tr>
+            <tr>
+              <td class="exact-meta-lbl">الصف</td>
+              <td class="exact-meta-sep">:</td>
+              <td class="exact-meta-val">الثاني المتوسط</td>
+            </tr>
+            <tr>
+              <td class="exact-meta-lbl">القسم</td>
+              <td class="exact-meta-sep">:</td>
+              <td class="exact-meta-val">التعليم العام</td>
+            </tr>
+            <tr>
+              <td class="exact-meta-lbl">النظام الدراسي</td>
+              <td class="exact-meta-sep">:</td>
+              <td class="exact-meta-val">منتظم</td>
+            </tr>
+            <tr>
+              <td class="exact-meta-lbl">الفصل</td>
+              <td class="exact-meta-sep">:</td>
+              <td id="sheetClassHeaderVal" class="exact-meta-val">10</td>
+            </tr>
+          </table>
+
+          <div class="exact-moe-right">
+            <div class="exact-dots" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="font-black text-[15px] leading-tight text-black mt-0.5">وزارة التعليم</div>
+            <div class="text-[11px] font-bold leading-tight text-black">Ministry of Education</div>
+            <div class="text-[12px] font-extrabold mt-2 text-black">كشف رصد درجات مادة المهارات الرقمية</div>
+          </div>
+        </div>
+
+        <table class="exact-roster-tbl">
           <thead>
             <tr>
-              <th rowspan="3" style="width: 140px;">رقم الهوية</th>
-              <th rowspan="3" style="min-width: 190px;">اسم الطالب</th>
+              <th rowspan="2" class="w-32">رقم الهوية</th>
+              <th rowspan="2" class="min-w-[165px]">اسم الطالب</th>
               <th colspan="2">فترة : الأولى</th>
-              <th rowspan="3" style="width: 80px;">المجموع</th>
+              <th rowspan="2" class="w-20">المجموع</th>
             </tr>
             <tr>
               <th colspan="2">تقديرات المستمر</th>
             </tr>
             <tr>
-              <th style="width: 140px; line-height: 1.4;">المهام الأدائية والمشروعات والتقارير<br>(40)</th>
-              <th style="width: 140px; line-height: 1.4;">تقديرات تحريرية وتطبيقات عملية<br>(60)</th>
+              <th class="w-32" style="border-top:none;"></th>
+              <th style="border-top:none;"></th>
+              <th class="w-36">المهام<br>الأدائية<br>والمشروعات<br>والتقارير<br>(40)</th>
+              <th class="w-36">تقديرات<br>تحريرية<br>وتطبيقات<br>عملية<br>(60)</th>
+              <th style="border-top:none;"></th>
             </tr>
           </thead>
-          <tbody id="rosterBody"></tbody>
+          <tbody id="exactRosterBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 4. واجهة أداء الاختبار (بدون رقم هوية يدوياً وبدون نوافذ منبثقة) -->
-    <section id="page-quiz" class="page-view max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg mt-4">
-      <h2 id="quizTitle" class="text-2xl font-black mb-2 text-center"></h2>
-      <p class="text-center text-sm text-slate-500 mb-6">اختر اسمك من قائمة الطلاب المسجلين لبدء الحل (مسموح بمحاولة واحدة فقط)</p>
-      
-      <div class="mb-6">
-        <label class="block font-bold mb-2 text-sm">اسم الطالب الكامل *</label>
-        <select id="activeStudentSelect" onchange="hideInlineErrors()" class="w-full p-3.5 border rounded-xl font-bold text-base bg-slate-50"></select>
-        <p id="err-quizStudent" class="text-red-600 text-xs font-bold mt-1.5 hidden">يرجى اختيار اسم الطالب من القائمة</p>
-        <p id="err-quizDuplicate" class="text-red-600 text-xs font-bold mt-1.5 hidden">عذراً، هذا الطالب أتم هذا الاختبار مسبقاً ولا يمكن إعادة المحاولة</p>
-      </div>
-
-      <div id="quizQuestionsContainer" class="space-y-4 mb-6"></div>
-      <p id="err-quizAnswer" class="text-red-600 text-xs font-bold mb-3 hidden">يرجى الإجابة على جميع الأسئلة قبل التسليم</p>
-
-      <div class="flex gap-3">
-        <button onclick="submitQuiz()" class="flex-1 bg-indigo-600 text-white font-black p-4 rounded-xl text-base hover:bg-indigo-700">تسليم الاختبار</button>
-        <button onclick="showPage('exams')" class="px-6 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200">رجوع</button>
+    <!-- إعدادات الحساب -->
+    <section id="page-settings" class="page-view max-w-2xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <h2 class="text-2xl font-black text-slate-900 border-b border-slate-100 pb-4">إعدادات الحساب</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني للأدمن</label>
+            <input id="cfgEmailInput" oninput="clearInlineErrors()" type="email" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-left">
+            <p id="err-cfgEmailInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة البريد الإلكتروني هنا</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+            <input id="cfgPassInput" oninput="clearInlineErrors()" type="text" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-left">
+            <p id="err-cfgPassInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة كلمة المرور هنا</p>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+          <span id="settingsSavedNote" class="hidden text-xs font-extrabold text-emerald-600">تم حفظ الإعدادات بنجاح.</span>
+          <button type="button" onclick="saveAdminConfig()" class="bg-primary-600 hover:bg-primary-700 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition mr-auto">حفظ الإعدادات</button>
+        </div>
       </div>
     </section>
+
+    <!-- شاشة أداء الاختبار (اختيار من القائمة فقط بدون إدخال يدوي) -->
+    <section id="page-take-exam" class="page-view max-w-3xl mx-auto space-y-6">
+      <div id="preStartCard" class="bg-white rounded-3xl border border-slate-200 p-7 sm:p-9 shadow-md space-y-5">
+        <h2 id="runExamTitle" class="text-2xl font-black text-slate-900"></h2>
+        <p id="runExamInfo" class="text-xs font-bold text-slate-500"></p>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700">اختر اسمك من قائمة الطلاب المسجلين في الكشف *</label>
+          <select id="studentPickerSelect" onchange="pickStudentFromList()" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:border-primary-600 focus:outline-none">
+            <option value="">-- اختر اسمك من القائمة --</option>
+          </select>
+          <p id="err-studentPickerSelect" class="hidden text-xs font-bold text-red-600 mt-1">يرجى اختيار اسمك من القائمة أولاً</p>
+        </div>
+
+        <div id="rosterLookupBanner" class="hidden p-3.5 rounded-xl text-xs font-extrabold"></div>
+
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="openPage('exams')" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">رجوع</button>
+          <button id="startQuizActionBtn" type="button" onclick="startQuizNow()" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl shadow transition">ابدأ الاختبار الآن</button>
+        </div>
+      </div>
+
+      <div id="quizRunnerBox" class="hidden space-y-5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <span id="runnerNameBadge" class="text-xs font-bold text-slate-500 block"></span>
+            <span id="runnerQuestionCounter" class="text-sm font-black text-slate-900"></span>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-1.5 rounded-xl font-black text-sm" dir="ltr">
+            ⏱ <span id="runnerClock">00:00</span>
+          </div>
+        </div>
+
+        <div id="runnerQuestionBox" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5"></div>
+
+        <div class="flex items-center justify-between gap-3">
+          <button id="btnPrevQ" type="button" onclick="goPrevQ()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-sm">السابق</button>
+          <button id="btnNextQ" type="button" onclick="goNextQ()" class="px-6 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm">التالي</button>
+          <button id="btnFinishQ" type="button" onclick="submitQuizNow()" class="hidden px-7 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">تسليم الاختبار</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
-    let exams = JSON.parse(localStorage.getItem('saved_exams')) || [];
-    let students = JSON.parse(localStorage.getItem('saved_students')) || [];
-    let results = JSON.parse(localStorage.getItem('saved_results')) || [];
-    let draftQuestions = [];
-    let currentQuiz = null;
+    const DB = {
+      EXAMS: 'ikhtibarni_exams_v5',
+      STUDENTS: 'ikhtibarni_students_v5',
+      RESULTS: 'ikhtibarni_results_v5',
+      ADMIN: 'ikhtibarni_admin_v5',
+      IS_ADMIN: 'ikhtibarni_is_admin_v5'
+    };
 
-    function hideInlineErrors() {
+    const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
+
+    function readStore(key, defVal) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : defVal;
+      } catch (_) {
+        return defVal;
+      }
+    }
+    function writeStore(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+    function checkAdminSession() {
+      return localStorage.getItem(DB.IS_ADMIN) === '1';
+    }
+
+    function clearInlineErrors() {
       document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
+      const fileStat = document.getElementById('fileImportStatus');
+      if (fileStat) fileStat.classList.add('hidden');
+      const cfgNote = document.getElementById('settingsSavedNote');
+      if (cfgNote) cfgNote.classList.add('hidden');
     }
 
-    function showPage(pageId) {
-      hideInlineErrors();
-      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
-      document.getElementById('page-' + pageId).classList.add('active');
-      if (pageId === 'exams') renderExams();
-      if (pageId === 'students') renderStudentsManage();
-      if (pageId === 'results') renderRoster();
+    const burgerEl = document.getElementById('burgerToggle');
+    const drawerEl = document.getElementById('navDrawer');
+    const backdropEl = document.getElementById('navBackdrop');
+
+    function setDrawerOpen(shouldOpen) {
+      rebuildDrawerLinks();
+      burgerEl.classList.toggle('active', shouldOpen);
+      drawerEl.classList.toggle('open', shouldOpen);
+      backdropEl.classList.toggle('open', shouldOpen);
     }
 
-    // بناء الأسئلة في نموذج إنشاء الاختبار
-    function addQuestionField(type) {
-      hideInlineErrors();
-      const qObj = type === 'mcq'
-        ? { type: 'mcq', text: '', options: ['', '', '', ''], correct: 0 }
-        : { type: 'tf', text: '', options: ['صح', 'خطأ'], correct: 0 };
-      draftQuestions.push(qObj);
-      renderDraftQuestions();
+    burgerEl.addEventListener('click', function () {
+      setDrawerOpen(!drawerEl.classList.contains('open'));
+    });
+
+    backdropEl.addEventListener('click', function () {
+      setDrawerOpen(false);
+    });
+
+    document.getElementById('brandHomeBtn').addEventListener('click', function () {
+      openPage('home');
+    });
+
+    function rebuildDrawerLinks() {
+      const admin = checkAdminSession();
+      const badge = document.getElementById('adminBadge');
+      const pill = document.getElementById('drawerRolePill');
+      const sub = document.getElementById('roleSubtitle');
+      const heroLogin = document.getElementById('heroLoginBtn');
+      const addExamTop = document.getElementById('addExamTopBtn');
+
+      badge.classList.toggle('hidden', !admin);
+      badge.classList.toggle('inline-flex', admin);
+      heroLogin.classList.toggle('hidden', admin);
+      addExamTop.classList.toggle('hidden', !admin);
+
+      pill.textContent = admin ? 'أدمن (مشرف)' : 'زائر / طالب';
+      pill.className = admin
+        ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      sub.textContent = admin ? 'لوحة تحكم الأدمن' : 'نظام الاختبارات الإلكترونية';
+
+      const menuList = [
+        { label: 'الصفحة الرئيسية', icon: '🏠', action: () => openPage('home') },
+        { label: 'قسم الاختبارات', icon: '📝', action: () => openPage('exams') }
+      ];
+
+      if (admin) {
+        menuList.push(
+          { label: 'إضافة اختبار', icon: '➕', action: () => openCreateExamForm() },
+          { label: 'جدول الطلاب', icon: '👥', action: () => openPage('students') },
+          { label: 'نتائج الاختبارات', icon: '📊', action: () => openPage('results') },
+          { label: 'إعدادات الحساب', icon: '⚙️', action: () => openPage('settings') },
+          { label: 'تسجيل الخروج', icon: '🚪', danger: true, action: () => logoutAdmin() }
+        );
+      } else {
+        menuList.push({ label: 'تسجيل الدخول', icon: '🔐', action: () => openPage('login') });
+      }
+
+      const container = document.getElementById('drawerMenuItems');
+      container.innerHTML = '';
+      menuList.forEach(entry => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nav-item-btn' + (entry.danger ? ' danger' : '');
+        b.innerHTML = `<span class="text-base">${entry.icon}</span><span>${entry.label}</span>`;
+        b.addEventListener('click', function () {
+          setDrawerOpen(false);
+          entry.action();
+        });
+        container.appendChild(b);
+      });
     }
 
-    function removeDraftQuestion(idx) {
-      draftQuestions.splice(idx, 1);
-      renderDraftQuestions();
+    function openPage(name) {
+      clearInlineErrors();
+      setDrawerOpen(false);
+      const restricted = ['create-exam', 'students', 'settings'];
+      if (restricted.includes(name) && !checkAdminSession()) {
+        name = 'login';
+      }
+
+      document.querySelectorAll('.page-view').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('page-' + name);
+      if (target) target.classList.add('active');
+
+      if (name === 'home') updateCounters();
+      if (name === 'exams') renderExamsGrid();
+      if (name === 'students') renderStudentsRows();
+      if (name === 'results') renderExactSheet();
+      if (name === 'settings') populateSettings();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderDraftQuestions() {
-      const container = document.getElementById('questionsBuilder');
-      container.innerHTML = draftQuestions.map((q, idx) => `
-        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="font-black text-sm text-indigo-700">السؤال ${idx + 1} (${q.type === 'mcq' ? 'اختيار من متعدد' : 'صح وخطأ'})</span>
-            <button type="button" onclick="removeDraftQuestion(${idx})" class="text-red-600 text-xs font-bold hover:underline">حذف السؤال</button>
-          </div>
-          <input type="text" value="${q.text}" oninput="draftQuestions[${idx}].text = this.value; hideInlineErrors()" placeholder="اكتب نص السؤال هنا..." class="w-full p-2.5 border rounded-xl bg-white">
+    function fillAdminDemo() {
+      const creds = readStore(DB.ADMIN, INIT_ADMIN);
+      document.getElementById('adminEmailInput').value = creds.email;
+      document.getElementById('adminPassInput').value = creds.password;
+    }
+
+    function submitAdminLogin(ev) {
+      ev.preventDefault();
+      const email = document.getElementById('adminEmailInput').value.trim();
+      const pass = document.getElementById('adminPassInput').value;
+      const creds = readStore(DB.ADMIN, INIT_ADMIN);
+      const err = document.getElementById('loginErrorBox');
+
+      if (email.toLowerCase() === creds.email.toLowerCase() && pass === creds.password) {
+        err.classList.add('hidden');
+        localStorage.setItem(DB.IS_ADMIN, '1');
+        rebuildDrawerLinks();
+        openPage('exams');
+      } else {
+        err.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(DB.IS_ADMIN);
+      rebuildDrawerLinks();
+      openPage('home');
+    }
+
+    function updateCounters() {
+      document.getElementById('countExams').textContent = readStore(DB.EXAMS, []).length;
+      document.getElementById('countStudents').textContent = readStore(DB.STUDENTS, []).length;
+      document.getElementById('countResults').textContent = readStore(DB.RESULTS, []).length;
+    }
+
+    function renderExamsGrid() {
+      const exams = readStore(DB.EXAMS, []);
+      const grid = document.getElementById('examsListGrid');
+      const admin = checkAdminSession();
+
+      if (!exams.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center space-y-3">
+            <p class="text-4xl">📭</p>
+            <h3 class="text-lg font-extrabold text-slate-800">لا توجد اختبارات مضافة حتى الآن</h3>
+            <p class="text-xs text-slate-500">${admin ? 'اضغط على زر "+ إضافة اختبار جديد" لإنشاء أول اختبار.' : 'سيقوم الأدمن بإضافة الاختبارات قريباً.'}</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = exams.map(ex => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            ${q.options.map((opt, oIdx) => `
-              <div class="flex items-center gap-2">
-                <input type="radio" name="correct_${idx}" ${q.correct === oIdx ? 'checked' : ''} onchange="draftQuestions[${idx}].correct = ${oIdx}" class="w-4 h-4 accent-emerald-600">
-                ${q.type === 'mcq'
-                  ? `<input type="text" value="${opt}" oninput="draftQuestions[${idx}].options[${oIdx}] = this.value; hideInlineErrors()" placeholder="الخيار ${oIdx + 1}" class="flex-1 p-2 border rounded-lg bg-white text-sm">`
-                  : `<span class="font-bold text-sm">${opt}</span>`
+            <div class="flex items-center justify-between text-xs font-bold text-primary-600">
+              <span class="bg-primary-50 px-2.5 py-1 rounded-lg">${ex.questions.length} سؤال</span>
+              <span class="text-slate-400">⏱ ${ex.duration} دقيقة</span>
+            </div>
+            <h3 class="text-lg font-black text-slate-900">${esc(ex.title)}</h3>
+            <p class="text-xs text-slate-500">${esc(ex.description || 'اختبار إلكتروني بتصحيح فوري — محاولة واحدة فقط')}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+            <button type="button" onclick="prepareQuiz('${ex.id}')" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-xl text-xs transition">بدء الاختبار</button>
+            ${admin ? `
+              <button type="button" onclick="loadExamForEdit('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs">تعديل</button>
+              <button type="button" onclick="removeExamItem('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs">حذف</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let draftQuestions = [];
+
+    function openCreateExamForm() {
+      resetExamBuilder();
+      openPage('create-exam');
+    }
+
+    function resetExamBuilder() {
+      clearInlineErrors();
+      document.getElementById('editExamIdInput').value = '';
+      document.getElementById('examBuilderHeading').textContent = 'إضافة اختبار جديد';
+      document.getElementById('newExamTitle').value = '';
+      document.getElementById('newExamDesc').value = '';
+      document.getElementById('newExamDuration').value = 15;
+      document.getElementById('newExamPass').value = 60;
+      draftQuestions = [];
+      appendQuestion('mcq');
+    }
+
+    function appendQuestion(kind) {
+      clearInlineErrors();
+      draftQuestions.push({
+        type: kind,
+        text: '',
+        options: kind === 'tf' ? ['صح', 'خطأ'] : ['', '', '', ''],
+        correctIndex: 0
+      });
+      paintDraftQuestions();
+    }
+
+    function deleteDraftQuestion(idx) {
+      draftQuestions.splice(idx, 1);
+      paintDraftQuestions();
+    }
+
+    function paintDraftQuestions() {
+      document.getElementById('questionsCounter').textContent = draftQuestions.length;
+      const area = document.getElementById('questionsListArea');
+      area.innerHTML = draftQuestions.map((q, qi) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-primary-700">السؤال ${qi + 1} (${q.type === 'tf' ? 'صح وخطأ' : 'اختيار من متعدد'})</span>
+            <button type="button" onclick="deleteDraftQuestion(${qi})" class="text-xs font-bold text-red-600 hover:underline">حذف السؤال</button>
+          </div>
+          <input type="text" value="${esc(q.text)}" oninput="draftQuestions[${qi}].text = this.value; clearInlineErrors()" placeholder="اكتب نص السؤال هنا..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:border-primary-600 focus:outline-none">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.options.map((opt, oi) => `
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border ${q.correctIndex === oi ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'}">
+                <input type="radio" name="ans_q_${qi}" ${q.correctIndex === oi ? 'checked' : ''} onchange="draftQuestions[${qi}].correctIndex = ${oi}; paintDraftQuestions()">
+                ${q.type === 'tf'
+                  ? `<span class="text-sm font-bold text-slate-800">${opt}</span>`
+                  : `<input type="text" value="${esc(opt)}" oninput="draftQuestions[${qi}].options[${oi}] = this.value; clearInlineErrors()" placeholder="الخيار ${oi + 1}" class="w-full text-xs focus:outline-none">`
                 }
               </div>
             `).join('')}
@@ -368,270 +909,464 @@
       `).join('');
     }
 
-    function saveExam() {
-      hideInlineErrors();
-      const title = document.getElementById('examTitle').value.trim();
-      let valid = true;
+    function saveExamData() {
+      clearInlineErrors();
+      const title = document.getElementById('newExamTitle').value.trim();
+      const description = document.getElementById('newExamDesc').value.trim();
+      const duration = parseInt(document.getElementById('newExamDuration').value, 10) || 15;
+      const passScore = parseInt(document.getElementById('newExamPass').value, 10) || 60;
+      const editId = document.getElementById('editExamIdInput').value;
 
+      let hasError = false;
       if (!title) {
-        document.getElementById('err-examTitle').classList.remove('hidden');
-        valid = false;
+        document.getElementById('err-newExamTitle').classList.remove('hidden');
+        hasError = true;
       }
-      if (draftQuestions.length === 0 || draftQuestions.some(q => !q.text.trim() || q.options.some(o => !o.trim()))) {
-        document.getElementById('err-questions').classList.remove('hidden');
-        valid = false;
+      if (!draftQuestions.length || draftQuestions.some(q => !q.text.trim() || q.options.some(o => !o.trim()))) {
+        document.getElementById('err-examQuestions').classList.remove('hidden');
+        hasError = true;
       }
-      if (!valid) return;
+      if (hasError) return;
 
-      exams.push({ id: Date.now(), title, questions: JSON.parse(JSON.stringify(draftQuestions)) });
-      localStorage.setItem('saved_exams', JSON.stringify(exams));
-
-      document.getElementById('examTitle').value = '';
-      draftQuestions = [];
-      addQuestionField('mcq');
-      renderExams();
-    }
-
-    function deleteExam(id) {
-      exams = exams.filter(e => e.id !== id);
-      localStorage.setItem('saved_exams', JSON.stringify(exams));
-      renderExams();
-    }
-
-    function renderExams() {
-      const container = document.getElementById('examsList');
-      if (exams.length === 0) {
-        container.innerHTML = '<p class="text-slate-500 text-sm">لا توجد اختبارات منشورة حالياً.</p>';
-        return;
+      const list = readStore(DB.EXAMS, []);
+      if (editId) {
+        const idx = list.findIndex(item => item.id === editId);
+        if (idx !== -1) list[idx] = { ...list[idx], title, description, duration, passScore, questions: draftQuestions };
+      } else {
+        list.unshift({ id: 'ex_' + Date.now(), title, description, duration, passScore, questions: draftQuestions });
       }
-      container.innerHTML = exams.map(ex => `
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex justify-between items-center">
-          <div>
-            <h3 class="text-lg font-black">${ex.title}</h3>
-            <p class="text-xs text-slate-500 mt-1">${ex.questions.length} سؤال • 60 درجة</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="startQuiz(${ex.id})" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700">بدء الاختبار</button>
-            <button onclick="deleteExam(${ex.id})" class="bg-red-50 text-red-600 px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-red-100">حذف</button>
-          </div>
-        </div>
-      `).join('');
+      writeStore(DB.EXAMS, list);
+      openPage('exams');
     }
 
-    // إدارة الطلاب
-    function addStudent() {
-      hideInlineErrors();
-      const name = document.getElementById('stuName').value.trim();
-      const id = document.getElementById('stuId').value.trim();
-      const cls = document.getElementById('stuClass').value;
-
-      let valid = true;
-      if (!name) { document.getElementById('err-stuName').classList.remove('hidden'); valid = false; }
-      if (!id) { document.getElementById('err-stuId').classList.remove('hidden'); valid = false; }
-      if (!cls) { document.getElementById('err-stuClass').classList.remove('hidden'); valid = false; }
-      if (!valid) return;
-
-      students.push({ id, name, class: cls });
-      localStorage.setItem('saved_students', JSON.stringify(students));
-
-      document.getElementById('stuName').value = '';
-      document.getElementById('stuId').value = '';
-      document.getElementById('stuClass').value = '';
-      renderStudentsManage();
+    function loadExamForEdit(id) {
+      const ex = readStore(DB.EXAMS, []).find(item => item.id === id);
+      if (!ex) return;
+      document.getElementById('editExamIdInput').value = ex.id;
+      document.getElementById('examBuilderHeading').textContent = 'تعديل الاختبار';
+      document.getElementById('newExamTitle').value = ex.title;
+      document.getElementById('newExamDesc').value = ex.description || '';
+      document.getElementById('newExamDuration').value = ex.duration;
+      document.getElementById('newExamPass').value = ex.passScore || 60;
+      draftQuestions = JSON.parse(JSON.stringify(ex.questions));
+      paintDraftQuestions();
+      openPage('create-exam');
     }
 
-    function deleteStudent(index) {
-      students.splice(index, 1);
-      localStorage.setItem('saved_students', JSON.stringify(students));
-      renderStudentsManage();
+    function removeExamItem(id) {
+      writeStore(DB.EXAMS, readStore(DB.EXAMS, []).filter(item => item.id !== id));
+      renderExamsGrid();
     }
 
-    function clearAllStudents() {
-      students = [];
-      results = [];
-      localStorage.setItem('saved_students', JSON.stringify(students));
-      localStorage.setItem('saved_results', JSON.stringify(results));
-      renderStudentsManage();
-    }
+    function addStudentRow() {
+      clearInlineErrors();
+      const name = document.getElementById('stuNameInput').value.trim();
+      const nationalId = document.getElementById('stuNationalIdInput').value.trim();
+      const grade = document.getElementById('stuGradeInput').value;
 
-    function renderStudentsManage() {
-      const q = (document.getElementById('searchStudentInput')?.value || '').trim().toLowerCase();
-      const filtered = students.filter(s =>
-        s.name.toLowerCase().includes(q) || s.id.includes(q) || s.class.toLowerCase().includes(q)
-      );
-
-      const tbody = document.getElementById('studentsManageBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400 text-sm">لا يوجد طلاب مسجلون</td></tr>';
-        return;
+      let hasError = false;
+      if (!name) {
+        document.getElementById('err-stuNameInput').classList.remove('hidden');
+        hasError = true;
       }
-      tbody.innerHTML = filtered.map((s, idx) => `
-        <tr class="border-b border-slate-100 text-sm">
-          <td class="p-3 font-bold">${idx + 1}</td>
-          <td class="p-3 font-bold">${s.name}</td>
-          <td class="p-3">${s.id}</td>
-          <td class="p-3 font-bold">${s.class}</td>
-          <td class="p-3"><button onclick="deleteStudent(${students.indexOf(s)})" class="text-red-600 font-bold hover:underline">حذف</button></td>
-        </tr>
-      `).join('');
+      if (!nationalId) {
+        document.getElementById('err-stuNationalIdInput').classList.remove('hidden');
+        hasError = true;
+      }
+      if (!grade) {
+        document.getElementById('err-stuGradeInput').classList.remove('hidden');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      const arr = readStore(DB.STUDENTS, []);
+      arr.push({ id: 'st_' + Date.now() + Math.random(), name, nationalId, grade });
+      writeStore(DB.STUDENTS, arr);
+
+      document.getElementById('stuNameInput').value = '';
+      document.getElementById('stuNationalIdInput').value = '';
+      document.getElementById('stuGradeInput').value = '';
+      renderStudentsRows();
     }
 
-    function downloadExcelTemplate() {
-      const ws = XLSX.utils.aoa_to_sheet([
-        ['اسم الطالب', 'رقم الهوية', 'الفصل'],
-        ['فيصل الدوسري', '1389805722', '2/1'],
-        ['دانة السبيعي', '1768793583', '2/2']
-      ]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'الطلاب');
-      XLSX.writeFile(wb, 'قالب_الطلاب.xlsx');
-    }
-
-    function handleExcelUpload(event) {
-      const file = event.target.files[0];
+    function importStudentsFile(ev) {
+      clearInlineErrors();
+      const file = ev.target.files[0];
+      const statusEl = document.getElementById('fileImportStatus');
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-        for (let i = 1; i < rows.length; i++) {
-          const [name, id, cls] = rows[i];
-          if (name && id) {
-            students.push({
-              name: String(name).trim(),
-              id: String(id).trim(),
-              class: cls ? String(cls).trim() : '2/1'
-            });
-          }
+      reader.onload = function (e) {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+          const arr = readStore(DB.STUDENTS, []);
+          let count = 0;
+
+          rows.forEach((row, idx) => {
+            if (!row || !row[0]) return;
+            const firstCol = String(row[0]).trim();
+            const secondCol = row[1] ? String(row[1]).trim() : '';
+            const thirdCol = row[2] ? String(row[2]).trim() : '2/1';
+
+            if (idx === 0 && (firstCol.includes('الاسم') || firstCol.includes('هوية') || firstCol.toLowerCase().includes('name'))) return;
+
+            let name = firstCol;
+            let nationalId = secondCol;
+            let grade = thirdCol;
+
+            if (/^\d{8,12}$/.test(firstCol) && secondCol && !/^\d{8,12}$/.test(secondCol)) {
+              nationalId = firstCol;
+              name = secondCol;
+            }
+
+            arr.push({ id: 'st_' + Date.now() + '_' + idx, name, nationalId, grade });
+            count++;
+          });
+
+          writeStore(DB.STUDENTS, arr);
+          renderStudentsRows();
+          statusEl.className = 'text-xs font-bold text-emerald-600';
+          statusEl.textContent = `تم استيراد ${count} طالب بنجاح.`;
+          statusEl.classList.remove('hidden');
+        } catch (_) {
+          statusEl.className = 'text-xs font-bold text-red-600';
+          statusEl.textContent = 'تعذر قراءة الملف. تأكد من صيغة Excel أو CSV.';
+          statusEl.classList.remove('hidden');
         }
-        localStorage.setItem('saved_students', JSON.stringify(students));
-        renderStudentsManage();
+        ev.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // أداء الاختبار
-    function startQuiz(examId) {
-      currentQuiz = exams.find(e => e.id === examId);
-      if (!currentQuiz) return;
-
-      document.getElementById('quizTitle').innerText = currentQuiz.title;
-      const select = document.getElementById('activeStudentSelect');
-      select.innerHTML = '<option value="">-- اختر اسمك من القائمة --</option>' +
-        students.map(s => `<option value="${s.id}">${s.name} (${s.class})</option>`).join('');
-
-      document.getElementById('quizQuestionsContainer').innerHTML = currentQuiz.questions.map((q, qIdx) => `
-        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
-          <p class="font-bold text-base mb-3">${qIdx + 1}. ${q.text}</p>
-          <div class="space-y-2">
-            ${q.options.map((opt, oIdx) => `
-              <label class="flex items-center p-3 bg-white border rounded-xl font-bold cursor-pointer hover:bg-indigo-50/50">
-                <input type="radio" name="ans_${qIdx}" value="${oIdx}" onchange="hideInlineErrors()" class="ml-3 w-4 h-4">
-                <span>${opt}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-
-      showPage('quiz');
+    function downloadSampleSheet() {
+      const csv = '\uFEFFاسم الطالب,رقم الهوية,الفصل\nفيصل الدوسري,1389805722,2/1\nدانة السبيعي,1768793583,2/2\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'قالب_الطلاب_والهوية.csv';
+      a.click();
     }
 
-    function submitQuiz() {
-      hideInlineErrors();
-      const studentId = document.getElementById('activeStudentSelect').value;
-      if (!studentId) {
-        document.getElementById('err-quizStudent').classList.remove('hidden');
+    function renderStudentsRows() {
+      const students = readStore(DB.STUDENTS, []);
+      const results = readStore(DB.RESULTS, []);
+      const q = (document.getElementById('stuSearchBox').value || '').trim().toLowerCase();
+      const filtered = students.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        (s.nationalId || '').toLowerCase().includes(q) ||
+        (s.grade || '').toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('studentsRowsBody');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-xs text-slate-400">لا يوجد طلاب مسجلون حالياً.</td></tr>`;
         return;
       }
 
-      const matchedStudent = students.find(s => s.id === studentId);
-      if (!matchedStudent) {
-        document.getElementById('err-quizStudent').classList.remove('hidden');
+      tbody.innerHTML = filtered.map((st, idx) => {
+        const last = results.find(r =>
+          (st.nationalId && r.nationalId && r.nationalId.trim() === st.nationalId.trim()) ||
+          r.studentName.trim() === st.name.trim()
+        );
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3.5 text-xs font-bold text-slate-400">${idx + 1}</td>
+            <td class="p-3.5 font-extrabold text-slate-800">${esc(st.name)}</td>
+            <td class="p-3.5 text-xs font-mono text-slate-600">${esc(st.nationalId || '-')}</td>
+            <td class="p-3.5 text-xs font-bold text-slate-700">${esc(st.grade || '-')}</td>
+            <td class="p-3.5">${last ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">اختبر</span>' : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">لم يختبر بعد</span>'}</td>
+            <td class="p-3.5 text-xs font-bold">${last ? `${last.examScore60}/60` : '-'}</td>
+            <td class="p-3.5">
+              <button type="button" onclick="removeStudentRow('${st.id}')" class="text-red-500 hover:underline text-xs font-bold">حذف</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function removeStudentRow(id) {
+      writeStore(DB.STUDENTS, readStore(DB.STUDENTS, []).filter(s => s.id !== id));
+      renderStudentsRows();
+    }
+
+    function wipeStudentsRows() {
+      writeStore(DB.STUDENTS, []);
+      renderStudentsRows();
+    }
+
+    let activeQuiz = null;
+    let selectedStudentObj = null;
+    let qPointer = 0;
+    let pickedAnswers = [];
+    let clockTimer = null;
+    let secLeft = 0;
+
+    function hasAlreadyTakenExam(examId, nameVal, idVal) {
+      const results = readStore(DB.RESULTS, []);
+      const cleanId = (idVal || '').trim().toLowerCase();
+      const cleanName = (nameVal || '').trim().toLowerCase();
+
+      return results.some(r => {
+        if (r.examId !== examId) return false;
+        const sameId = cleanId && r.nationalId && r.nationalId.trim().toLowerCase() === cleanId;
+        const sameName = cleanName && r.studentName.trim().toLowerCase() === cleanName;
+        return sameId || sameName;
+      });
+    }
+
+    function prepareQuiz(examId) {
+      clearInlineErrors();
+      const ex = readStore(DB.EXAMS, []).find(item => item.id === examId);
+      if (!ex) return;
+      activeQuiz = ex;
+      selectedStudentObj = null;
+
+      document.getElementById('runExamTitle').textContent = ex.title;
+      document.getElementById('runExamInfo').textContent = `عدد الأسئلة: ${ex.questions.length} | المدة: ${ex.duration} دقيقة | محاولة واحدة فقط`;
+      document.getElementById('rosterLookupBanner').classList.add('hidden');
+
+      const startBtn = document.getElementById('startQuizActionBtn');
+      startBtn.disabled = false;
+      startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const students = readStore(DB.STUDENTS, []);
+      const sel = document.getElementById('studentPickerSelect');
+      if (students.length) {
+        sel.innerHTML = `<option value="">-- اختر اسمك من القائمة --</option>` +
+          students.map(s => `<option value="${esc(s.id)}">${esc(s.name)} ${s.grade ? '(' + esc(s.grade) + ')' : ''}</option>`).join('');
+      } else {
+        sel.innerHTML = `<option value="">-- لا يوجد طلاب مسجلون في الكشف بعد --</option>`;
+      }
+
+      document.getElementById('preStartCard').classList.remove('hidden');
+      document.getElementById('quizRunnerBox').classList.add('hidden');
+      openPage('take-exam');
+    }
+
+    function pickStudentFromList() {
+      clearInlineErrors();
+      const selectedId = document.getElementById('studentPickerSelect').value;
+      const banner = document.getElementById('rosterLookupBanner');
+      const startBtn = document.getElementById('startQuizActionBtn');
+
+      if (!selectedId) {
+        selectedStudentObj = null;
+        banner.classList.add('hidden');
         return;
       }
 
-      if (results.some(r => r.studentId === studentId && r.examId === currentQuiz.id)) {
-        document.getElementById('err-quizDuplicate').classList.remove('hidden');
+      const st = readStore(DB.STUDENTS, []).find(item => item.id === selectedId);
+      if (!st) return;
+      selectedStudentObj = st;
+
+      if (hasAlreadyTakenExam(activeQuiz.id, st.name, st.nationalId)) {
+        banner.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-red-50 text-red-700 border border-red-200';
+        banner.textContent = 'تنبيه: لقد أديت هذا الاختبار مسبقاً، ولا يُسمح بإعادة الاختبار.';
+        banner.classList.remove('hidden');
+        startBtn.disabled = true;
+        startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        banner.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        banner.textContent = `تم التحقق من الاسم في الكشف: ${st.name} | الفصل: ${st.grade || '-'}`;
+        banner.classList.remove('hidden');
+        startBtn.disabled = false;
+        startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function startQuizNow() {
+      clearInlineErrors();
+      if (!selectedStudentObj) {
+        document.getElementById('err-studentPickerSelect').classList.remove('hidden');
         return;
       }
 
-      let correctCount = 0;
-      for (let i = 0; i < currentQuiz.questions.length; i++) {
-        const chosen = document.querySelector(`input[name="ans_${i}"]:checked`);
-        if (!chosen) {
-          document.getElementById('err-quizAnswer').classList.remove('hidden');
-          return;
+      if (hasAlreadyTakenExam(activeQuiz.id, selectedStudentObj.name, selectedStudentObj.nationalId)) {
+        pickStudentFromList();
+        return;
+      }
+
+      qPointer = 0;
+      pickedAnswers = new Array(activeQuiz.questions.length).fill(null);
+      secLeft = (activeQuiz.duration || 15) * 60;
+
+      document.getElementById('runnerNameBadge').textContent = `الطالب: ${selectedStudentObj.name} | الفصل: ${selectedStudentObj.grade || '-'}`;
+      document.getElementById('preStartCard').classList.add('hidden');
+      document.getElementById('quizRunnerBox').classList.remove('hidden');
+
+      paintRunnerQuestion();
+      clearInterval(clockTimer);
+      renderClock();
+      clockTimer = setInterval(() => {
+        secLeft--;
+        renderClock();
+        if (secLeft <= 0) {
+          clearInterval(clockTimer);
+          submitQuizNow();
         }
-        if (parseInt(chosen.value) === currentQuiz.questions[i].correct) {
-          correctCount++;
-        }
+      }, 1000);
+    }
+
+    function renderClock() {
+      const m = String(Math.floor(Math.max(0, secLeft) / 60)).padStart(2, '0');
+      const s = String(Math.max(0, secLeft) % 60).padStart(2, '0');
+      document.getElementById('runnerClock').textContent = `${m}:${s}`;
+    }
+
+    function paintRunnerQuestion() {
+      const total = activeQuiz.questions.length;
+      const q = activeQuiz.questions[qPointer];
+      document.getElementById('runnerQuestionCounter').textContent = `السؤال ${qPointer + 1} من ${total}`;
+
+      document.getElementById('runnerQuestionBox').innerHTML = `
+        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed">${esc(q.text)}</h3>
+        <div class="space-y-2.5">
+          ${q.options.map((opt, idx) => `
+            <button type="button" onclick="chooseOption(${idx})" class="w-full text-right p-4 rounded-2xl border-2 transition flex items-center gap-3 font-bold text-sm ${pickedAnswers[qPointer] === idx ? 'border-primary-600 bg-primary-50 text-primary-800' : 'border-slate-200 hover:border-primary-300 bg-white text-slate-700'}">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${pickedAnswers[qPointer] === idx ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600'}">${idx + 1}</span>
+              <span>${esc(opt)}</span>
+            </button>
+          `).join('')}
+        </div>`;
+
+      document.getElementById('btnPrevQ').disabled = qPointer === 0;
+      document.getElementById('btnPrevQ').classList.toggle('opacity-40', qPointer === 0);
+      const last = qPointer === total - 1;
+      document.getElementById('btnNextQ').classList.toggle('hidden', last);
+      document.getElementById('btnFinishQ').classList.toggle('hidden', !last);
+    }
+
+    function chooseOption(idx) {
+      pickedAnswers[qPointer] = idx;
+      paintRunnerQuestion();
+    }
+    function goPrevQ() { if (qPointer > 0) { qPointer--; paintRunnerQuestion(); } }
+    function goNextQ() { if (qPointer < activeQuiz.questions.length - 1) { qPointer++; paintRunnerQuestion(); } }
+
+    function submitQuizNow() {
+      clearInterval(clockTimer);
+      let score = 0;
+      activeQuiz.questions.forEach((q, i) => {
+        if (pickedAnswers[i] === q.correctIndex) score++;
+      });
+      const total = activeQuiz.questions.length;
+      const percent = Math.round((score / total) * 100);
+      const passed = percent >= (activeQuiz.passScore || 60);
+
+      const examScoreOutOf60 = Math.round((score / total) * 60);
+      const tasksDefault = 40;
+      const totalOutOf100 = tasksDefault + examScoreOutOf60;
+
+      const rec = {
+        id: 'res_' + Date.now(),
+        studentName: selectedStudentObj.name,
+        nationalId: selectedStudentObj.nationalId,
+        grade: selectedStudentObj.grade,
+        examId: activeQuiz.id,
+        examTitle: activeQuiz.title,
+        score, total, percent, passed,
+        tasksScore: tasksDefault,
+        examScore60: examScoreOutOf60,
+        total100: totalOutOf100,
+        date: new Date().toLocaleDateString('ar-SA')
+      };
+
+      const resList = readStore(DB.RESULTS, []);
+      resList.unshift(rec);
+      writeStore(DB.RESULTS, resList);
+
+      // انتقال مباشر إلى كشف الرصد دون أي نافذة منبثقة
+      openPage('results');
+    }
+
+    function renderExactSheet() {
+      const students = readStore(DB.STUDENTS, []);
+      const results = readStore(DB.RESULTS, []);
+      const filterVal = document.getElementById('rosterClassFilter') ? document.getElementById('rosterClassFilter').value : 'ALL';
+      const headerClassEl = document.getElementById('sheetClassHeaderVal');
+      if (headerClassEl) {
+        headerClassEl.textContent = filterVal === 'ALL' ? '10' : filterVal.replace('2/', '');
       }
 
-      const examScore = Math.round((correctCount / currentQuiz.questions.length) * 60);
-      results.push({ studentId, examId: currentQuiz.id, score: examScore });
-      localStorage.setItem('saved_results', JSON.stringify(results));
+      const tbody = document.getElementById('exactRosterBody');
+      const combinedRows = [];
 
-      // انتقال مباشر لكشف الرصد بدون أي إشعارات منبثقة
-      showPage('results');
-    }
+      students.forEach(st => {
+        if (filterVal !== 'ALL' && st.grade !== filterVal) return;
+        const res = results.find(r =>
+          (st.nationalId && r.nationalId && r.nationalId.trim() === st.nationalId.trim()) ||
+          r.studentName.trim() === st.name.trim()
+        );
+        combinedRows.push({
+          nationalId: st.nationalId || (res ? res.nationalId : '') || '',
+          name: st.name,
+          res: res || null
+        });
+      });
 
-    function clearAllResults() {
-      results = [];
-      localStorage.setItem('saved_results', JSON.stringify(results));
-      renderRoster();
-    }
+      results.forEach(r => {
+        if (filterVal !== 'ALL' && r.grade !== filterVal) return;
+        const exists = combinedRows.some(row =>
+          (r.nationalId && row.nationalId && r.nationalId.trim() === row.nationalId.trim()) ||
+          row.name.trim().toLowerCase() === r.studentName.trim().toLowerCase()
+        );
+        if (!exists) {
+          combinedRows.push({
+            nationalId: r.nationalId || '',
+            name: r.studentName,
+            res: r
+          });
+        }
+      });
 
-    // كشف الرصد المطابق للصورة تماماً
-    function renderRoster() {
-      const filterCls = document.getElementById('filterClassSelect').value;
-      document.getElementById('sheetClassDisplay').innerText = filterCls === '10' ? '10' : filterCls.replace('2/', '');
-
-      const filteredStudents = filterCls === '10'
-        ? students
-        : students.filter(s => s.class === filterCls);
-
-      const tbody = document.getElementById('rosterBody');
-      const totalRows = Math.max(20, filteredStudents.length);
+      const totalRows = Math.max(24, combinedRows.length);
       let html = '';
-
       for (let i = 0; i < totalRows; i++) {
-        const stu = filteredStudents[i];
-        if (stu) {
-          const res = results.find(r => r.studentId === stu.id);
-          const examScore = res !== undefined ? res.score : '';
-          const taskScore = res !== undefined ? 40 : '';
-          const total = (examScore !== '' && taskScore !== '') ? (examScore + taskScore) : '';
-          html += `
-            <tr style="height: 28px;">
-              <td>${stu.id}</td>
-              <td>${stu.name}</td>
-              <td>${taskScore}</td>
-              <td>${examScore}</td>
-              <td>${total}</td>
-            </tr>
-          `;
-        } else {
-          html += `
-            <tr style="height: 28px;">
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-          `;
-        }
+        const row = combinedRows[i];
+        const tasks = row && row.res ? row.res.tasksScore : '';
+        const exam60 = row && row.res ? row.res.examScore60 : '';
+        const sum100 = row && row.res ? row.res.total100 : '';
+        html += `
+          <tr>
+            <td class="font-bold">${row ? esc(row.nationalId) : ''}</td>
+            <td class="font-bold text-right">${row ? esc(row.name) : ''}</td>
+            <td class="font-bold">${tasks !== '' ? tasks : ''}</td>
+            <td class="font-bold">${exam60 !== '' ? exam60 : ''}</td>
+            <td class="font-extrabold">${sum100 !== '' ? sum100 : ''}</td>
+          </tr>`;
       }
       tbody.innerHTML = html;
     }
 
-    function downloadOfficialHtml() {
-      const sheetHtml = document.getElementById('officialSheetContent').outerHTML;
-      const fullDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف رصد درجات مادة المهارات الرقمية</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet"><style>body{font-family:'Cairo',sans-serif;padding:20px;margin:0;}.exact-sheet-wrapper{background:#fff;color:#000;border:2px solid #000;padding:16px;max-width:850px;margin:0 auto;}.sheet-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:10px;}.brand-section{text-align:center;width:45%;}.dots-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:90px;margin:0 auto 6px;}.dot{width:6px;height:6px;background:#000;border-radius:50%;}.dot.empty{background:transparent;}.meta-table{border-collapse:collapse;font-size:13px;font-weight:800;width:50%;}.meta-table td{padding:3px 6px;}.meta-label{width:45%;text-align:right;}.meta-colon{width:5%;text-align:center;}.meta-value{width:50%;text-align:center;font-weight:900;}.data-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}.data-table th,.data-table td{border:1.5px solid #000;padding:6px 8px;text-align:center;font-weight:800;}</style></head><body>${sheetHtml}</body></html>`;
-      const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+    function downloadOfficialSheetFile() {
+      const sheetOuter = document.getElementById('officialSheetWrap').outerHTML;
+      const docContent = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>كشف رصد درجات مادة المهارات الرقمية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Cairo', sans-serif; background: #fff; color: #000; padding: 16px; margin: 0; }
+    .exact-sheet-wrap { width: 100%; max-width: 720px; margin: 0 auto; background: #fff; color: #000; border: 1.5px solid #000; padding: 12px 14px 16px; }
+    .exact-top-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #000; padding-bottom: 6px; }
+    .exact-meta-tbl { border-collapse: collapse; font-size: 12.5px; font-weight: 700; color: #000; }
+    .exact-meta-tbl td { padding: 1px 4px; line-height: 1.38; }
+    .exact-meta-lbl { width: 112px; text-align: right; }
+    .exact-meta-sep { width: 12px; text-align: center; }
+    .exact-meta-val { text-align: right; font-weight: 800; }
+    .exact-moe-right { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 225px; }
+    .exact-dots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 2px 4px; }
+    .exact-dots span { width: 4.5px; height: 4.5px; border-radius: 50%; background: #000; display: block; }
+    .exact-roster-tbl { width: 100%; border-collapse: collapse; font-size: 12px; color: #000; }
+    .exact-roster-tbl th, .exact-roster-tbl td { border: 1px solid #000; padding: 3px 6px; text-align: center; vertical-align: middle; height: 26px; }
+    .exact-roster-tbl th { font-weight: 800; font-size: 11.5px; line-height: 1.22; background: #fff; }
+  </style>
+</head>
+<body>${sheetOuter}</body>
+</html>`;
+      const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -640,9 +1375,43 @@
       URL.revokeObjectURL(url);
     }
 
-    // تهيئة أولية
-    addQuestionField('mcq');
-    renderExams();
+    function wipeResultsRows() {
+      writeStore(DB.RESULTS, []);
+      renderExactSheet();
+      renderStudentsRows();
+    }
+
+    function populateSettings() {
+      const creds = readStore(DB.ADMIN, INIT_ADMIN);
+      document.getElementById('cfgEmailInput').value = creds.email;
+      document.getElementById('cfgPassInput').value = creds.password;
+    }
+
+    function saveAdminConfig() {
+      clearInlineErrors();
+      const email = document.getElementById('cfgEmailInput').value.trim();
+      const password = document.getElementById('cfgPassInput').value.trim();
+      let hasError = false;
+      if (!email) {
+        document.getElementById('err-cfgEmailInput').classList.remove('hidden');
+        hasError = true;
+      }
+      if (!password) {
+        document.getElementById('err-cfgPassInput').classList.remove('hidden');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      writeStore(DB.ADMIN, { email, password });
+      document.getElementById('settingsSavedNote').classList.remove('hidden');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    rebuildDrawerLinks();
+    updateCounters();
   </script>
 </body>
 </html>
