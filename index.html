@@ -1071,7 +1071,14 @@
       }
       if (hasErr) return;
 
-      enteringStudentObj = { name, grade };
+      const students = readStore(DB.STUDENTS, []);
+      const matched = students.find(s => s.name.trim() === name);
+
+      enteringStudentObj = {
+        name,
+        grade,
+        nationalId: matched ? matched.nationalId : ''
+      };
 
       qPointer = 0;
       pickedAnswers = new Array(activeQuiz.questions.length).fill(null);
@@ -1147,7 +1154,7 @@
       const rec = {
         id: 'res_' + Date.now(),
         studentName: enteringStudentObj.name,
-        nationalId: '',
+        nationalId: enteringStudentObj.nationalId || '',
         grade: enteringStudentObj.grade,
         examId: activeQuiz.id,
         examTitle: activeQuiz.title,
@@ -1182,7 +1189,7 @@
         const r = filtered[i];
         html += `
           <tr>
-            <td class="font-bold">${r ? '' : ''}</td>
+            <td class="font-bold">${r ? esc(r.nationalId) : ''}</td>
             <td class="font-bold text-right">${r ? esc(r.studentName) : ''}</td>
             <td class="font-bold">${r ? r.tasksScore : ''}</td>
             <td class="font-bold">${r ? r.examScore60 : ''}</td>
@@ -1218,8 +1225,6 @@
 </html>`;
       const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'كشف_رصد_الدرجات_الرسمي.html';
