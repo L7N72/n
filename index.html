@@ -309,7 +309,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-2xl font-black text-slate-900">قسم الاختبارات</h2>
-          <p class="text-sm text-slate-500">اختر الاختبار المطلوب لبدء الحل (مسموح بمحاولة واحدة لكل طالب)</p>
+          <p class="text-sm text-slate-500">اختر الاختبار المطلوب لبدء الحل</p>
         </div>
         <button type="button" id="addExamTopBtn" onclick="openCreateExamForm()" class="hidden bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow transition">+ إضافة اختبار جديد</button>
       </div>
@@ -541,19 +541,25 @@
         <h2 id="runExamTitle" class="text-2xl font-black text-slate-900"></h2>
         <p id="runExamInfo" class="text-xs font-bold text-slate-500"></p>
 
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-slate-700">اختر اسمك من قائمة الطلاب المسجلين في الكشف *</label>
-          <select id="studentPickerSelect" onchange="pickStudentFromList()" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:border-primary-600 focus:outline-none">
-            <option value="">-- اختر اسمك من القائمة --</option>
-          </select>
-          <p id="err-studentPickerSelect" class="hidden text-xs font-bold text-red-600 mt-1">يرجى اختيار اسمك من القائمة أولاً</p>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-extrabold text-slate-800">بيانات الطالب (تعبئة يدوية)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب الثلاثي *</label>
+              <input id="manualStudentName" oninput="clearInlineErrors()" type="text" placeholder="مثال: محمد أحمد العتيبي" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-primary-600 focus:outline-none">
+              <p id="err-manualStudentName" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة اسم الطالب</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الصف / الفصل *</label>
+              <input id="manualStudentGrade" oninput="clearInlineErrors()" type="text" placeholder="مثال: 2/1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-primary-600 focus:outline-none">
+              <p id="err-manualStudentGrade" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة الصف أو الفصل</p>
+            </div>
+          </div>
         </div>
-
-        <div id="rosterLookupBanner" class="hidden p-3.5 rounded-xl text-xs font-extrabold"></div>
 
         <div class="flex gap-3 pt-2">
           <button type="button" onclick="openPage('exams')" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">رجوع</button>
-          <button id="startQuizActionBtn" type="button" onclick="startQuizNow()" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl shadow transition">ابدأ الاختبار الآن</button>
+          <button id="startQuizActionBtn" type="button" onclick="startManualQuizNow()" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl shadow transition">ابدأ الاختبار الآن</button>
         </div>
       </div>
 
@@ -582,11 +588,11 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v7',
-      STUDENTS: 'ikhtibarni_students_v7',
-      RESULTS: 'ikhtibarni_results_v7',
-      ADMIN: 'ikhtibarni_admin_v7',
-      IS_ADMIN: 'ikhtibarni_is_admin_v7'
+      EXAMS: 'ikhtibarni_exams_v8',
+      STUDENTS: 'ikhtibarni_students_v8',
+      RESULTS: 'ikhtibarni_results_v8',
+      ADMIN: 'ikhtibarni_admin_v8',
+      IS_ADMIN: 'ikhtibarni_is_admin_v8'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
@@ -767,10 +773,10 @@
               <span class="text-slate-400">⏱ ${ex.duration} دقيقة</span>
             </div>
             <h3 class="text-lg font-black text-slate-900">${esc(ex.title)}</h3>
-            <p class="text-xs text-slate-500">${esc(ex.description || 'اختبار إلكتروني بتصحيح فوري — محاولة واحدة فقط')}</p>
+            <p class="text-xs text-slate-500">${esc(ex.description || 'اختبار إلكتروني بتصحيح فوري')}</p>
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-            <button type="button" onclick="prepareQuiz('${ex.id}')" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-xl text-xs transition">بدء الاختبار</button>
+            <button type="button" onclick="prepareManualQuiz('${ex.id}')" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-xl text-xs transition">بدء الاختبار</button>
             ${admin ? `
               <button type="button" onclick="loadExamForEdit('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs">تعديل</button>
               <button type="button" onclick="removeExamItem('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs">حذف</button>
@@ -1026,102 +1032,52 @@
     }
 
     let activeQuiz = null;
-    let selectedStudentObj = null;
+    let enteringStudentObj = null;
     let qPointer = 0;
     let pickedAnswers = [];
     let clockTimer = null;
     let secLeft = 0;
 
-    function hasAlreadyTakenExam(examId, nameVal, idVal) {
-      const results = readStore(DB.RESULTS, []);
-      const cleanId = (idVal || '').trim().toLowerCase();
-      const cleanName = (nameVal || '').trim().toLowerCase();
-
-      return results.some(r => {
-        if (r.examId !== examId) return false;
-        const sameId = cleanId && r.nationalId && r.nationalId.trim().toLowerCase() === cleanId;
-        const sameName = cleanName && r.studentName.trim().toLowerCase() === cleanName;
-        return sameId || sameName;
-      });
-    }
-
-    function prepareQuiz(examId) {
+    function prepareManualQuiz(examId) {
       clearInlineErrors();
       const ex = readStore(DB.EXAMS, []).find(item => item.id === examId);
       if (!ex) return;
       activeQuiz = ex;
-      selectedStudentObj = null;
 
       document.getElementById('runExamTitle').textContent = ex.title;
-      document.getElementById('runExamInfo').textContent = `عدد الأسئلة: ${ex.questions.length} | المدة: ${ex.duration} دقيقة | محاولة واحدة فقط`;
-      document.getElementById('rosterLookupBanner').classList.add('hidden');
-
-      const startBtn = document.getElementById('startQuizActionBtn');
-      startBtn.disabled = false;
-      startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-
-      const students = readStore(DB.STUDENTS, []);
-      const sel = document.getElementById('studentPickerSelect');
-      if (students.length) {
-        sel.innerHTML = `<option value="">-- اختر اسمك من القائمة --</option>` +
-          students.map(s => `<option value="${esc(s.id)}">${esc(s.name)} ${s.grade ? '(' + esc(s.grade) + ')' : ''}</option>`).join('');
-      } else {
-        sel.innerHTML = `<option value="">-- لا يوجد طلاب مسجلون في الكشف بعد --</option>`;
-      }
+      document.getElementById('runExamInfo').textContent = `عدد الأسئلة: ${ex.questions.length} | المدة: ${ex.duration} دقيقة`;
+      
+      document.getElementById('manualStudentName').value = '';
+      document.getElementById('manualStudentGrade').value = '';
 
       document.getElementById('preStartCard').classList.remove('hidden');
       document.getElementById('quizRunnerBox').classList.add('hidden');
       openPage('take-exam');
     }
 
-    function pickStudentFromList() {
+    function startManualQuizNow() {
       clearInlineErrors();
-      const selectedId = document.getElementById('studentPickerSelect').value;
-      const banner = document.getElementById('rosterLookupBanner');
-      const startBtn = document.getElementById('startQuizActionBtn');
+      const name = document.getElementById('manualStudentName').value.trim();
+      const grade = document.getElementById('manualStudentGrade').value.trim();
 
-      if (!selectedId) {
-        selectedStudentObj = null;
-        banner.classList.add('hidden');
-        return;
+      let hasErr = false;
+      if (!name) {
+        document.getElementById('err-manualStudentName').classList.remove('hidden');
+        hasErr = true;
       }
-
-      const st = readStore(DB.STUDENTS, []).find(item => item.id === selectedId);
-      if (!st) return;
-      selectedStudentObj = st;
-
-      if (hasAlreadyTakenExam(activeQuiz.id, st.name, st.nationalId)) {
-        banner.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-red-50 text-red-700 border border-red-200';
-        banner.textContent = 'تنبيه: لقد أديت هذا الاختبار مسبقاً، ولا يُسمح بإعادة الاختبار.';
-        banner.classList.remove('hidden');
-        startBtn.disabled = true;
-        startBtn.classList.add('opacity-50', 'cursor-not-allowed');
-      } else {
-        banner.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        banner.textContent = `تم التحقق من الاسم في الكشف: ${st.name} | الفصل: ${st.grade || '-'}`;
-        banner.classList.remove('hidden');
-        startBtn.disabled = false;
-        startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      if (!grade) {
+        document.getElementById('err-manualStudentGrade').classList.remove('hidden');
+        hasErr = true;
       }
-    }
+      if (hasErr) return;
 
-    function startQuizNow() {
-      clearInlineErrors();
-      if (!selectedStudentObj) {
-        document.getElementById('err-studentPickerSelect').classList.remove('hidden');
-        return;
-      }
-
-      if (hasAlreadyTakenExam(activeQuiz.id, selectedStudentObj.name, selectedStudentObj.nationalId)) {
-        pickStudentFromList();
-        return;
-      }
+      enteringStudentObj = { name, grade };
 
       qPointer = 0;
       pickedAnswers = new Array(activeQuiz.questions.length).fill(null);
       secLeft = (activeQuiz.duration || 15) * 60;
 
-      document.getElementById('runnerNameBadge').textContent = `الطالب: ${selectedStudentObj.name} | الفصل: ${selectedStudentObj.grade || '-'}`;
+      document.getElementById('runnerNameBadge').textContent = `الطالب: ${enteringStudentObj.name} | الفصل: ${enteringStudentObj.grade}`;
       document.getElementById('preStartCard').classList.add('hidden');
       document.getElementById('quizRunnerBox').classList.remove('hidden');
 
@@ -1190,9 +1146,9 @@
 
       const rec = {
         id: 'res_' + Date.now(),
-        studentName: selectedStudentObj.name,
-        nationalId: selectedStudentObj.nationalId,
-        grade: selectedStudentObj.grade,
+        studentName: enteringStudentObj.name,
+        nationalId: '',
+        grade: enteringStudentObj.grade,
         examId: activeQuiz.id,
         examTitle: activeQuiz.title,
         score, total, percent, passed,
@@ -1210,7 +1166,6 @@
     }
 
     function renderOfficialSheet() {
-      const students = readStore(DB.STUDENTS, []);
       const results = readStore(DB.RESULTS, []);
       const filterVal = document.getElementById('rosterClassFilter') ? document.getElementById('rosterClassFilter').value : 'ALL';
       const headerClassEl = document.getElementById('sheetClassHeaderVal');
@@ -1219,50 +1174,19 @@
       }
 
       const tbody = document.getElementById('officialRosterBody');
-      const combinedRows = [];
+      const filtered = filterVal === 'ALL' ? results : results.filter(r => r.grade === filterVal);
 
-      students.forEach(st => {
-        if (filterVal !== 'ALL' && st.grade !== filterVal) return;
-        const res = results.find(r =>
-          (st.nationalId && r.nationalId && r.nationalId.trim() === st.nationalId.trim()) ||
-          r.studentName.trim() === st.name.trim()
-        );
-        combinedRows.push({
-          nationalId: st.nationalId || (res ? res.nationalId : '') || '',
-          name: st.name,
-          res: res || null
-        });
-      });
-
-      results.forEach(r => {
-        if (filterVal !== 'ALL' && r.grade !== filterVal) return;
-        const exists = combinedRows.some(row =>
-          (r.nationalId && row.nationalId && row.nationalId.trim() === row.nationalId.trim()) ||
-          row.name.trim().toLowerCase() === r.studentName.trim().toLowerCase()
-        );
-        if (!exists) {
-          combinedRows.push({
-            nationalId: r.nationalId || '',
-            name: r.studentName,
-            res: r
-          });
-        }
-      });
-
-      const totalRows = Math.max(24, combinedRows.length);
+      const totalRows = Math.max(24, filtered.length);
       let html = '';
       for (let i = 0; i < totalRows; i++) {
-        const row = combinedRows[i];
-        const tasks = row && row.res ? row.res.tasksScore : '';
-        const exam60 = row && row.res ? row.res.examScore60 : '';
-        const sum100 = row && row.res ? row.res.total100 : '';
+        const r = filtered[i];
         html += `
           <tr>
-            <td class="font-bold">${row ? esc(row.nationalId) : ''}</td>
-            <td class="font-bold text-right">${row ? esc(row.name) : ''}</td>
-            <td class="font-bold">${tasks !== '' ? tasks : ''}</td>
-            <td class="font-bold">${exam60 !== '' ? exam60 : ''}</td>
-            <td class="font-extrabold">${sum100 !== '' ? sum100 : ''}</td>
+            <td class="font-bold">${r ? '' : ''}</td>
+            <td class="font-bold text-right">${r ? esc(r.studentName) : ''}</td>
+            <td class="font-bold">${r ? r.tasksScore : ''}</td>
+            <td class="font-bold">${r ? r.examScore60 : ''}</td>
+            <td class="font-extrabold">${r ? r.total100 : ''}</td>
           </tr>`;
       }
       tbody.innerHTML = html;
@@ -1295,6 +1219,8 @@
       const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
+      a.blob);
+      const a = document.createElement('a');
       a.href = url;
       a.download = 'كشف_رصد_الدرجات_الرسمي.html';
       a.click();
@@ -1304,7 +1230,6 @@
     function wipeResultsRows() {
       writeStore(DB.RESULTS, []);
       renderOfficialSheet();
-      renderStudentsRows();
     }
 
     function populateSettings() {
