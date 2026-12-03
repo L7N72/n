@@ -206,8 +206,8 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <span id="adminBadge" class="hidden items-center gap-1.5 bg-gold-50 text-gold-600 border border-gold-400 px-3 py-1 rounded-full text-xs font-extrabold">
-        <span class="w-2 h-2 rounded-full bg-gold-500"></span> وضع الأدمن
+      <span id="staffBadge" class="hidden items-center gap-1.5 bg-gold-50 text-gold-600 border border-gold-400 px-3 py-1 rounded-full text-xs font-extrabold">
+        <span class="w-2 h-2 rounded-full bg-gold-500"></span> <span id="staffBadgeText">ستاف</span>
       </span>
     </div>
   </header>
@@ -258,31 +258,26 @@
       <div id="examsListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
-    <!-- تسجيل دخول الأدمن -->
+    <!-- تسجيل الدخول بالـ ID وكلمة المرور -->
     <section id="page-login" class="page-view max-w-md mx-auto">
       <div class="bg-white rounded-3xl border border-slate-200 border-t-4 border-t-gold-500 p-7 sm:p-8 shadow-lg space-y-5">
         <div class="text-center space-y-1.5">
           <img src="https://i.imgur.com/aNgeJEi.jpeg" alt="شعار المدرسة" class="w-16 h-16 rounded-2xl object-cover mx-auto border border-gold-500">
-          <h2 class="text-2xl font-black text-navy-700">تسجيل دخول الأدمن</h2>
-          <p class="text-xs text-slate-500">إدارة الاختبارات والطلاب وكشف الرصد</p>
+          <h2 class="text-2xl font-black text-navy-700">تسجيل دخول الستاف</h2>
+          <p class="text-xs text-slate-500">ادخل بواسطة الـ ID وكلمة المرور</p>
         </div>
-        <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <form onsubmit="submitStaffLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-navy-700 mb-1.5">البريد الإلكتروني</label>
-            <input id="adminEmailInput" type="email" required placeholder="admin@exam.com" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm text-left">
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">معرف الحساب (ID)</label>
+            <input id="staffIdInput" type="text" required placeholder="1263018507059335196" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm text-left font-mono">
           </div>
           <div>
             <label class="block text-xs font-bold text-navy-700 mb-1.5">كلمة المرور</label>
-            <input id="adminPassInput" type="password" required placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm text-left">
+            <input id="staffPassInput" type="password" required placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm text-left font-mono">
           </div>
           <p id="loginErrorBox" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-lg text-center"></p>
           <button type="submit" class="w-full bg-navy-700 hover:bg-navy-800 text-white font-extrabold py-3 rounded-xl shadow transition">تسجيل الدخول</button>
         </form>
-        <div class="bg-gold-50 border border-gold-200 rounded-xl p-3 text-center space-y-1.5">
-          <p class="text-[11px] text-slate-600 font-bold">بيانات الدخول الافتراضية:</p>
-          <p class="text-xs font-mono text-navy-700" dir="ltr">admin@exam.com / Admin@1234</p>
-          <button type="button" onclick="fillAdminDemo()" class="text-xs font-extrabold text-gold-600 hover:underline">تعبئة تلقائية</button>
-        </div>
       </div>
     </section>
 
@@ -404,21 +399,6 @@
       <div class="no-print border-b-2 border-navy-700 pb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl font-black text-navy-700">نتائج الاختبارات</h2>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="rosterClassFilter" onchange="renderOfficialSheet()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
-            <option value="ALL">جميع الفصول (10)</option>
-            <option value="2/1">2/1</option>
-            <option value="2/2">2/2</option>
-            <option value="2/3">2/3</option>
-            <option value="2/4">2/4</option>
-            <option value="2/5">2/5</option>
-            <option value="2/6">2/6</option>
-            <option value="2/7">2/7</option>
-            <option value="2/8">2/8</option>
-            <option value="2/9">2/9</option>
-            <option value="2/10">2/10</option>
-          </select>
-          <button type="button" onclick="downloadOfficialSheetFile()" class="bg-gold-500 hover:bg-gold-600 text-navy-900 font-extrabold px-4 py-2 rounded-xl text-xs shadow transition">تصدير الكشف</button>
-          <button type="button" onclick="window.print()" class="bg-navy-700 hover:bg-navy-800 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة</button>
           <button type="button" onclick="wipeResultsRows()" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-4 py-2 rounded-xl text-xs transition">مسح النتائج</button>
         </div>
       </div>
@@ -427,30 +407,64 @@
         <div class="py-16 border-2 border-dashed border-slate-300 rounded-3xl bg-white space-y-3 shadow-sm">
           <p class="text-5xl">📭</p>
           <h3 class="text-xl font-black text-navy-700">لم يرفع جدول النتائج الى الآن</h3>
-          <p class="text-xs text-slate-400">سيظهر كشف رصد الدرجات المعتمد فور توفر البيانات.</p>
+          <p class="text-xs text-slate-400">سيظهر جدول النتائج هنا عند توفر البيانات.</p>
         </div>
       </div>
     </section>
 
-    <!-- إعدادات الحساب -->
-    <section id="page-settings" class="page-view max-w-2xl mx-auto space-y-6">
+    <!-- إدارة الستاف والرتب (للمدير / الأونر ستاف) -->
+    <section id="page-staff" class="page-view max-w-4xl mx-auto space-y-6">
       <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
-        <h2 class="text-2xl font-black text-navy-700 border-b border-slate-100 pb-4">إعدادات الحساب</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-2xl font-black text-navy-700">إدارة الستاف والرتب</h2>
+          <p class="text-xs text-slate-500">إضافة أعضاء الستاف وتوليد ID وكلمة مرور لكل عضو وتحديد رتبته</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
           <div>
-            <label class="block text-xs font-bold text-navy-700 mb-1">البريد الإلكتروني</label>
-            <input id="cfgEmailInput" oninput="clearInlineErrors()" type="email" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-left">
-            <p id="err-cfgEmailInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة البريد الإلكتروني</p>
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">اسم عضو الستاف *</label>
+            <input id="newStaffName" oninput="clearInlineErrors()" type="text" placeholder="مثال: أ. محمد العتيبي" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
+            <p id="err-newStaffName" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة اسم العضو</p>
           </div>
+
           <div>
-            <label class="block text-xs font-bold text-navy-700 mb-1">كلمة المرور</label>
-            <input id="cfgPassInput" oninput="clearInlineErrors()" type="text" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-left">
-            <p id="err-cfgPassInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة كلمة المرور</p>
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">الرتبة والصلاحية *</label>
+            <select id="newStaffRole" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:border-navy-700 focus:outline-none">
+              <option value="results_only">مشاهدة النتائج فقط</option>
+              <option value="exams_only">إضافة وتعديل الاختبارات فقط</option>
+              <option value="full_access">تحكم كامل (تعديل كل شيء)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">كلمة المرور (أو توليد عشوائي)</label>
+            <div class="flex gap-2">
+              <input id="newStaffPass" oninput="clearInlineErrors()" type="text" dir="ltr" placeholder="كلمة المرور" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-left font-mono focus:border-navy-700 focus:outline-none">
+              <button type="button" onclick="generateRandomStaffPass()" class="bg-gold-50 hover:bg-gold-100 text-gold-600 border border-gold-300 font-bold px-3 py-2.5 rounded-xl text-xs whitespace-nowrap transition">عشوائية</button>
+            </div>
+            <p id="err-newStaffPass" class="hidden text-xs font-bold text-red-600 mt-1">يرجى إدخال أو توليد كلمة مرور</p>
           </div>
         </div>
-        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-          <span id="settingsSavedNote" class="hidden text-xs font-extrabold text-gold-600">تم حفظ الإعدادات.</span>
-          <button type="button" onclick="saveAdminConfig()" class="bg-navy-700 hover:bg-navy-800 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition mr-auto">حفظ الإعدادات</button>
+
+        <div class="flex items-center justify-between pt-2">
+          <span id="staffCreatedNote" class="hidden text-xs font-extrabold text-gold-600"></span>
+          <button type="button" onclick="addStaffMember()" class="bg-navy-700 hover:bg-navy-800 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition mr-auto">+ إضافة عضو ستاف وتوليد ID</button>
+        </div>
+
+        <!-- جدول أعضاء الستاف -->
+        <div class="pt-4 border-t border-slate-100 overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-navy-50 text-navy-700 text-xs font-extrabold border-b border-slate-200">
+              <tr>
+                <th class="p-3.5">الاسم</th>
+                <th class="p-3.5">الـ ID</th>
+                <th class="p-3.5">كلمة المرور</th>
+                <th class="p-3.5">الرتبة</th>
+                <th class="p-3.5">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -508,14 +522,27 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v17',
-      STUDENTS: 'ikhtibarni_students_v17',
-      RESULTS: 'ikhtibarni_results_v17',
-      ADMIN: 'ikhtibarni_admin_v17',
-      IS_ADMIN: 'ikhtibarni_is_admin_v17'
+      EXAMS: 'ikhtibarni_exams_v18',
+      STUDENTS: 'ikhtibarni_students_v18',
+      RESULTS: 'ikhtibarni_results_v18',
+      STAFF_LIST: 'ikhtibarni_staff_list_v18',
+      SESSION: 'ikhtibarni_staff_session_v18'
     };
 
-    const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
+    const OWNER_STAFF = {
+      id: '1263018507059335196',
+      name: 'المدير (الأونر ستاف)',
+      password: 'Aa1713Mr',
+      role: 'owner',
+      isOwner: true
+    };
+
+    const ROLE_LABELS = {
+      owner: 'المدير (أونر ستاف)',
+      full_access: 'تحكم كامل',
+      exams_only: 'إضافة وتعديل اختبارات',
+      results_only: 'مشاهدة النتائج فقط'
+    };
 
     function readStore(key, defVal) {
       try {
@@ -528,16 +555,32 @@
     function writeStore(key, val) {
       localStorage.setItem(key, JSON.stringify(val));
     }
-    function checkAdminSession() {
-      return localStorage.getItem(DB.IS_ADMIN) === '1';
+
+    function getCurrentStaff() {
+      const sess = readStore(DB.SESSION, null);
+      if (!sess || !sess.id) return null;
+      if (sess.id === OWNER_STAFF.id) return OWNER_STAFF;
+      const list = readStore(DB.STAFF_LIST, []);
+      return list.find(s => s.id === sess.id) || null;
+    }
+
+    function hasPermission(perm) {
+      const st = getCurrentStaff();
+      if (!st) return false;
+      if (st.role === 'owner' || st.role === 'full_access') return true;
+      if (perm === 'manage_staff') return st.role === 'owner';
+      if (perm === 'exams') return st.role === 'exams_only';
+      if (perm === 'results') return st.role === 'results_only';
+      if (perm === 'students') return false;
+      return false;
     }
 
     function clearInlineErrors() {
       document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
       const fileStat = document.getElementById('fileImportStatus');
       if (fileStat) fileStat.classList.add('hidden');
-      const cfgNote = document.getElementById('settingsSavedNote');
-      if (cfgNote) cfgNote.classList.add('hidden');
+      const staffNote = document.getElementById('staffCreatedNote');
+      if (staffNote) staffNote.classList.add('hidden');
     }
 
     const burgerEl = document.getElementById('burgerToggle');
@@ -566,35 +609,51 @@
     });
 
     function rebuildDrawerLinks() {
-      const admin = checkAdminSession();
-      const badge = document.getElementById('adminBadge');
+      const staff = getCurrentStaff();
+      const badge = document.getElementById('staffBadge');
+      const badgeText = document.getElementById('staffBadgeText');
       const pill = document.getElementById('drawerRolePill');
       const sub = document.getElementById('roleSubtitle');
       const addExamTop = document.getElementById('addExamTopBtn');
 
-      badge.classList.toggle('hidden', !admin);
-      badge.classList.toggle('inline-flex', admin);
-      addExamTop.classList.toggle('hidden', !admin);
+      const canExams = hasPermission('exams');
+      const canResults = hasPermission('results');
+      const canStudents = hasPermission('students');
+      const canManageStaff = hasPermission('manage_staff');
 
-      pill.textContent = admin ? 'أدمن' : 'طالب';
-      pill.className = admin
+      badge.classList.toggle('hidden', !staff);
+      badge.classList.toggle('inline-flex', !!staff);
+      if (staff) {
+        badgeText.textContent = ROLE_LABELS[staff.role] || 'ستاف';
+      }
+
+      addExamTop.classList.toggle('hidden', !canExams);
+
+      pill.textContent = staff ? (ROLE_LABELS[staff.role] || 'ستاف') : 'طالب';
+      pill.className = staff
         ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-600'
         : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-navy-700';
-      sub.textContent = admin ? 'لوحة الأدمن' : 'متوسطة أبي بكر الصديق';
+      sub.textContent = staff ? `${staff.name}` : 'متوسطة أبي بكر الصديق';
 
       const menuList = [
         { label: 'الصفحة الرئيسية', icon: '🏠', action: () => openPage('home') },
         { label: 'قسم الاختبارات', icon: '📝', action: () => openPage('exams') }
       ];
 
-      if (admin) {
-        menuList.push(
-          { label: 'إضافة اختبار', icon: '➕', action: () => openCreateExamForm() },
-          { label: 'جدول الطلاب', icon: '👥', action: () => openPage('students') },
-          { label: 'نتائج الاختبارات', icon: '📊', action: () => openPage('results') },
-          { label: 'إعدادات الحساب', icon: '⚙️', action: () => openPage('settings') },
-          { label: 'تسجيل الخروج', icon: '🚪', danger: true, action: () => logoutAdmin() }
-        );
+      if (staff) {
+        if (canExams) {
+          menuList.push({ label: 'إضافة اختبار', icon: '➕', action: () => openCreateExamForm() });
+        }
+        if (canStudents) {
+          menuList.push({ label: 'جدول الطلاب', icon: '👥', action: () => openPage('students') });
+        }
+        if (canResults) {
+          menuList.push({ label: 'نتائج الاختبارات', icon: '📊', action: () => openPage('results') });
+        }
+        if (canManageStaff) {
+          menuList.push({ label: 'إدارة الستاف والرتب', icon: '🛡️', action: () => openPage('staff') });
+        }
+        menuList.push({ label: 'تسجيل الخروج', icon: '🚪', danger: true, action: () => logoutStaff() });
       } else {
         menuList.push({ label: 'تسجيل الدخول', icon: '🔐', action: () => openPage('login') });
       }
@@ -617,10 +676,11 @@
     function openPage(name) {
       clearInlineErrors();
       setDrawerOpen(false);
-      const restricted = ['create-exam', 'students', 'settings'];
-      if (restricted.includes(name) && !checkAdminSession()) {
-        name = 'login';
-      }
+
+      if (name === 'create-exam' && !hasPermission('exams')) name = getCurrentStaff() ? 'home' : 'login';
+      if (name === 'students' && !hasPermission('students')) name = getCurrentStaff() ? 'home' : 'login';
+      if (name === 'results' && !hasPermission('results')) name = getCurrentStaff() ? 'home' : 'login';
+      if (name === 'staff' && !hasPermission('manage_staff')) name = getCurrentStaff() ? 'home' : 'login';
 
       document.querySelectorAll('.page-view').forEach(sec => sec.classList.remove('active'));
       const target = document.getElementById('page-' + name);
@@ -628,52 +688,145 @@
 
       if (name === 'exams') renderExamsGrid();
       if (name === 'students') renderStudentsRows();
-      if (name === 'results') renderOfficialSheet();
-      if (name === 'settings') populateSettings();
+      if (name === 'results') renderResultsView();
+      if (name === 'staff') renderStaffTable();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function fillAdminDemo() {
-      const creds = readStore(DB.ADMIN, INIT_ADMIN);
-      document.getElementById('adminEmailInput').value = creds.email;
-      document.getElementById('adminPassInput').value = creds.password;
-    }
-
-    function submitAdminLogin(ev) {
+    function submitStaffLogin(ev) {
       ev.preventDefault();
-      const email = document.getElementById('adminEmailInput').value.trim();
-      const pass = document.getElementById('adminPassInput').value;
-      const creds = readStore(DB.ADMIN, INIT_ADMIN);
+      const idVal = document.getElementById('staffIdInput').value.trim();
+      const passVal = document.getElementById('staffPassInput').value;
       const err = document.getElementById('loginErrorBox');
 
-      if (email.toLowerCase() === creds.email.toLowerCase() && pass === creds.password) {
+      if (idVal === OWNER_STAFF.id && passVal === OWNER_STAFF.password) {
         err.classList.add('hidden');
-        localStorage.setItem(DB.IS_ADMIN, '1');
+        writeStore(DB.SESSION, { id: OWNER_STAFF.id });
         rebuildDrawerLinks();
-        openPage('exams');
+        openPage('staff');
+        return;
+      }
+
+      const staffList = readStore(DB.STAFF_LIST, []);
+      const found = staffList.find(s => String(s.id).trim() === idVal && s.password === passVal);
+      if (found) {
+        err.classList.add('hidden');
+        writeStore(DB.SESSION, { id: found.id });
+        rebuildDrawerLinks();
+        if (found.role === 'results_only') openPage('results');
+        else if (found.role === 'exams_only') openPage('exams');
+        else openPage('exams');
       } else {
-        err.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+        err.textContent = 'الـ ID أو كلمة المرور غير صحيحة.';
         err.classList.remove('hidden');
       }
     }
 
-    function logoutAdmin() {
-      localStorage.removeItem(DB.IS_ADMIN);
+    function logoutStaff() {
+      localStorage.removeItem(DB.SESSION);
       rebuildDrawerLinks();
       openPage('home');
+    }
+
+    function generateRandomStaffPass() {
+      clearInlineErrors();
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
+      let pass = '';
+      for (let i = 0; i < 10; i++) {
+        pass += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('newStaffPass').value = pass;
+    }
+
+    function generateUniqueStaffId() {
+      return String(Math.floor(100000000000000000 + Math.random() * 899999999999999999));
+    }
+
+    function addStaffMember() {
+      if (!hasPermission('manage_staff')) return;
+      clearInlineErrors();
+
+      const name = document.getElementById('newStaffName').value.trim();
+      const role = document.getElementById('newStaffRole').value;
+      const password = document.getElementById('newStaffPass').value.trim();
+
+      let hasError = false;
+      if (!name) {
+        document.getElementById('err-newStaffName').classList.remove('hidden');
+        hasError = true;
+      }
+      if (!password) {
+        document.getElementById('err-newStaffPass').classList.remove('hidden');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      const list = readStore(DB.STAFF_LIST, []);
+      const generatedId = generateUniqueStaffId();
+      list.unshift({
+        id: generatedId,
+        name,
+        role,
+        password
+      });
+      writeStore(DB.STAFF_LIST, list);
+
+      document.getElementById('newStaffName').value = '';
+      document.getElementById('newStaffPass').value = '';
+
+      const note = document.getElementById('staffCreatedNote');
+      note.textContent = `تم إضافة ${name} — الـ ID الخاص به: ${generatedId}`;
+      note.classList.remove('hidden');
+
+      renderStaffTable();
+    }
+
+    function removeStaffMember(id) {
+      if (!hasPermission('manage_staff')) return;
+      const list = readStore(DB.STAFF_LIST, []).filter(s => s.id !== id);
+      writeStore(DB.STAFF_LIST, list);
+      renderStaffTable();
+    }
+
+    function renderStaffTable() {
+      const tbody = document.getElementById('staffTableBody');
+      const list = readStore(DB.STAFF_LIST, []);
+
+      const ownerRow = `
+        <tr class="bg-gold-50/50">
+          <td class="p-3.5 font-extrabold text-navy-700">${esc(OWNER_STAFF.name)}</td>
+          <td class="p-3.5 text-xs font-mono font-bold text-navy-700" dir="ltr">${esc(OWNER_STAFF.id)}</td>
+          <td class="p-3.5 text-xs font-mono text-slate-600" dir="ltr">${esc(OWNER_STAFF.password)}</td>
+          <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-gold-100 text-gold-600 border border-gold-300">${ROLE_LABELS.owner}</span></td>
+          <td class="p-3.5 text-xs text-slate-400">أساسي</td>
+        </tr>`;
+
+      const memberRows = list.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3.5 font-extrabold text-navy-700">${esc(m.name)}</td>
+          <td class="p-3.5 text-xs font-mono font-bold text-navy-700" dir="ltr">${esc(m.id)}</td>
+          <td class="p-3.5 text-xs font-mono text-slate-600" dir="ltr">${esc(m.password)}</td>
+          <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-navy-50 text-navy-700 border border-navy-200">${ROLE_LABELS[m.role] || m.role}</span></td>
+          <td class="p-3.5">
+            <button type="button" onclick="removeStaffMember('${esc(m.id)}')" class="text-red-500 hover:underline text-xs font-bold">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.innerHTML = ownerRow + memberRows;
     }
 
     function renderExamsGrid() {
       const exams = readStore(DB.EXAMS, []);
       const grid = document.getElementById('examsListGrid');
-      const admin = checkAdminSession();
+      const canEditExams = hasPermission('exams');
 
       if (!exams.length) {
         grid.innerHTML = `
           <div class="col-span-full bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center space-y-3">
             <p class="text-4xl">📭</p>
             <h3 class="text-lg font-extrabold text-navy-700">لا توجد اختبارات مضافة</h3>
-            <p class="text-xs text-slate-500">${admin ? 'اضغط "+ إضافة اختبار جديد" لإنشاء اختبار.' : 'لا توجد اختبارات متاحة حالياً.'}</p>
+            <p class="text-xs text-slate-500">${canEditExams ? 'اضغط "+ إضافة اختبار جديد" لإنشاء اختبار.' : 'لا توجد اختبارات متاحة حالياً.'}</p>
           </div>`;
         return;
       }
@@ -690,7 +843,7 @@
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
             <button type="button" onclick="prepareManualQuiz('${ex.id}')" class="flex-1 bg-navy-700 hover:bg-navy-800 text-white font-bold py-2.5 rounded-xl text-xs transition">بدء الاختبار</button>
-            ${admin ? `
+            ${canEditExams ? `
               <button type="button" onclick="loadExamForEdit('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-gold-50 text-gold-600 hover:bg-gold-100 font-bold text-xs">تعديل</button>
               <button type="button" onclick="removeExamItem('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs">حذف</button>
             ` : ''}
@@ -702,6 +855,7 @@
     let draftQuestions = [];
 
     function openCreateExamForm() {
+      if (!hasPermission('exams')) return;
       resetExamBuilder();
       openPage('create-exam');
     }
@@ -761,6 +915,7 @@
     }
 
     function saveExamData() {
+      if (!hasPermission('exams')) return;
       clearInlineErrors();
       const title = document.getElementById('newExamTitle').value.trim();
       const description = document.getElementById('newExamDesc').value.trim();
@@ -790,6 +945,7 @@
     }
 
     function loadExamForEdit(id) {
+      if (!hasPermission('exams')) return;
       const ex = readStore(DB.EXAMS, []).find(item => item.id === id);
       if (!ex) return;
       document.getElementById('editExamIdInput').value = ex.id;
@@ -803,11 +959,13 @@
     }
 
     function removeExamItem(id) {
+      if (!hasPermission('exams')) return;
       writeStore(DB.EXAMS, readStore(DB.EXAMS, []).filter(item => item.id !== id));
       renderExamsGrid();
     }
 
     function addStudentRow() {
+      if (!hasPermission('students')) return;
       clearInlineErrors();
       const name = document.getElementById('stuNameInput').value.trim();
       const nationalId = document.getElementById('stuNationalIdInput').value.trim();
@@ -839,6 +997,7 @@
     }
 
     function importStudentsFile(ev) {
+      if (!hasPermission('students')) return;
       clearInlineErrors();
       const file = ev.target.files[0];
       const statusEl = document.getElementById('fileImportStatus');
@@ -944,11 +1103,13 @@
     }
 
     function removeStudentRow(id) {
+      if (!hasPermission('students')) return;
       writeStore(DB.STUDENTS, readStore(DB.STUDENTS, []).filter(s => s.id !== id));
       renderStudentsRows();
     }
 
     function wipeStudentsRows() {
+      if (!hasPermission('students')) return;
       writeStore(DB.STUDENTS, []);
       renderStudentsRows();
     }
@@ -1066,7 +1227,6 @@
       });
       const total = activeQuiz.questions.length;
       const percent = Math.round((score / total) * 100);
-
       const examScoreOutOf60 = Math.round((score / total) * 60);
       const tasksDefault = 40;
       const totalOutOf100 = tasksDefault + examScoreOutOf60;
@@ -1089,49 +1249,24 @@
       resList.unshift(rec);
       writeStore(DB.RESULTS, resList);
 
-      openPage('results');
+      openPage('home');
     }
 
-    function renderOfficialSheet() {
-      // تم الاكتفاء بحاوية التنبيه الفارغ وتجاوز عرض الجدول والصور
-    }
-
-    function downloadOfficialSheetFile() {
-      alert('لا توجد بيانات لتصديرها.');
+    function renderResultsView() {
+      const placeholder = document.getElementById('noResultsPlaceholder');
+      if (placeholder) {
+        placeholder.classList.remove('hidden');
+      }
     }
 
     function wipeResultsRows() {
+      if (!hasPermission('results')) return;
       writeStore(DB.RESULTS, []);
-      renderOfficialSheet();
-    }
-
-    function populateSettings() {
-      const creds = readStore(DB.ADMIN, INIT_ADMIN);
-      document.getElementById('cfgEmailInput').value = creds.email;
-      document.getElementById('cfgPassInput').value = creds.password;
-    }
-
-    function saveAdminConfig() {
-      clearInlineErrors();
-      const email = document.getElementById('cfgEmailInput').value.trim();
-      const password = document.getElementById('cfgPassInput').value.trim();
-      let hasError = false;
-      if (!email) {
-        document.getElementById('err-cfgEmailInput').classList.remove('hidden');
-        hasError = true;
-      }
-      if (!password) {
-        document.getElementById('err-cfgPassInput').classList.remove('hidden');
-        hasError = true;
-      }
-      if (hasError) return;
-
-      writeStore(DB.ADMIN, { email, password });
-      document.getElementById('settingsSavedNote').classList.remove('hidden');
+      renderResultsView();
     }
 
     function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": ''. '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     rebuildDrawerLinks();
