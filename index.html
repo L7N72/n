@@ -153,91 +153,101 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* كشف الرصد المطابق تماماً للصورة */
-    .exact-sheet-wrap {
+    /* كشف الرصد المطابق للنموذج الرسمي بدقة متناهية */
+    .official-sheet-wrap {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       background: #ffffff;
       color: #000000;
-      border: 1.5px solid #000000;
-      padding: 12px 14px 16px;
+      border: 2px solid #000000;
+      padding: 16px;
       font-family: 'Cairo', sans-serif;
     }
-    .exact-top-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1.5px solid #000000;
-      padding-bottom: 6px;
-    }
-    .exact-meta-tbl {
+    .official-header-tbl {
+      width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      margin-bottom: 0px;
+    }
+    .official-meta-col {
+      width: 68%;
+      vertical-align: top;
+      padding-left: 15px;
+    }
+    .official-meta-tbl {
+      border-collapse: collapse;
+      font-size: 13px;
       font-weight: 700;
       color: #000000;
+      width: 100%;
     }
-    .exact-meta-tbl td {
-      padding: 1px 4px;
-      line-height: 1.38;
+    .official-meta-tbl td {
+      padding: 2px 4px;
+      line-height: 1.4;
     }
-    .exact-meta-lbl {
-      width: 112px;
+    .official-meta-lbl {
+      width: 120px;
       text-align: right;
     }
-    .exact-meta-sep {
-      width: 12px;
+    .official-meta-sep {
+      width: 15px;
       text-align: center;
     }
-    .exact-meta-val {
+    .official-meta-val {
       text-align: right;
-      font-weight: 800;
+      font-weight: 900;
     }
-    .exact-moe-right {
+    .official-logo-col {
+      width: 32%;
+      vertical-align: top;
+      text-align: left;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      min-width: 225px;
+      align-items: flex-end;
     }
-    .exact-dots {
+    .official-logo-box {
+      width: 100%;
+    }
+    .official-dots-wrap {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 3px;
-      padding: 2px 4px;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
     }
-    .exact-dots span {
-      width: 4.5px;
-      height: 4.5px;
+    .official-dots-wrap span {
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: #000000;
       display: block;
     }
-    .exact-roster-tbl {
+    .official-roster-tbl {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 12.5px;
       color: #000000;
+      margin-top: 10px;
     }
-    .exact-roster-tbl th,
-    .exact-roster-tbl td {
-      border: 1px solid #000000;
-      padding: 3px 6px;
+    .official-roster-tbl th,
+    .official-roster-tbl td {
+      border: 1.5px solid #000000;
+      padding: 6px 4px;
       text-align: center;
       vertical-align: middle;
-      height: 26px;
+      height: 32px;
     }
-    .exact-roster-tbl th {
-      font-weight: 800;
-      font-size: 11.5px;
-      line-height: 1.22;
-      background: #ffffff;
+    .official-roster-tbl th {
+      font-weight: 900;
+      font-size: 12px;
+      line-height: 1.25;
+      background: #f3f4f6;
     }
 
     @media print {
       .no-print, .topbar, .nav-backdrop, .nav-drawer { display: none !important; }
       body { background: #ffffff !important; margin: 0; padding: 0; }
-      .exact-sheet-wrap { border: 1.5px solid #000 !important; max-width: 100% !important; box-shadow: none !important; }
+      .official-sheet-wrap { border: 2px solid #000 !important; max-width: 100% !important; box-shadow: none !important; padding: 10px !important; }
+      .official-roster-tbl th { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -484,7 +494,7 @@
       </div>
     </section>
 
-    <!-- نتائج الاختبارات (مطابقة تماماً للصورة) -->
+    <!-- نتائج الاختبارات (مطابقة تماماً للنموذج الرسمي المحدّث) -->
     <section id="page-results" class="page-view space-y-5">
       <div class="no-print flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl font-black text-slate-900">نتائج الاختبارات</h2>
@@ -502,80 +512,81 @@
             <option value="2/9">2/9</option>
             <option value="2/10">2/10</option>
           </select>
-          <button type="button" onclick="downloadOfficialSheetFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">تصدير الكشف (مطابق للصورة)</button>
+          <button type="button" onclick="downloadOfficialSheetFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">تصدير الكشف (مطابق للنموذج)</button>
           <button type="button" onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة</button>
           <button type="button" onclick="wipeResultsRows()" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-4 py-2 rounded-xl text-xs transition">مسح النتائج</button>
         </div>
       </div>
 
-      <div id="officialSheetWrap" class="exact-sheet-wrap shadow-sm">
-        <div class="exact-top-header">
-          <table class="exact-meta-tbl">
-            <tr>
-              <td class="exact-meta-lbl">فترة : الأولى</td>
-              <td class="exact-meta-sep">:</td>
-              <td class="exact-meta-val">1447-1448</td>
-            </tr>
-            <tr>
-              <td class="exact-meta-lbl">الفصل الدراسي</td>
-              <td class="exact-meta-sep">:</td>
-              <td class="exact-meta-val">الفصل الأول</td>
-            </tr>
-            <tr>
-              <td class="exact-meta-lbl">الصف</td>
-              <td class="exact-meta-sep">:</td>
-              <td class="exact-meta-val">الثاني المتوسط</td>
-            </tr>
-            <tr>
-              <td class="exact-meta-lbl">القسم</td>
-              <td class="exact-meta-sep">:</td>
-              <td class="exact-meta-val">التعليم العام</td>
-            </tr>
-            <tr>
-              <td class="exact-meta-lbl">النظام الدراسي</td>
-              <td class="exact-meta-sep">:</td>
-              <td class="exact-meta-val">منتظم</td>
-            </tr>
-            <tr>
-              <td class="exact-meta-lbl">الفصل</td>
-              <td class="exact-meta-sep">:</td>
-              <td id="sheetClassHeaderVal" class="exact-meta-val">10</td>
-            </tr>
-          </table>
+      <div id="officialSheetWrap" class="official-sheet-wrap shadow-sm">
+        <table class="official-header-tbl">
+          <tr>
+            <td class="official-meta-col">
+              <table class="official-meta-tbl">
+                <tr>
+                  <td class="official-meta-lbl">العام الدراسي</td>
+                  <td class="official-meta-sep">:</td>
+                  <td class="official-meta-val">1447-1448</td>
+                </tr>
+                <tr>
+                  <td class="official-meta-lbl">الفصل الدراسي</td>
+                  <td class="official-meta-sep">:</td>
+                  <td class="official-meta-val">الفصل الأول</td>
+                </tr>
+                <tr>
+                  <td class="official-meta-lbl">الصف</td>
+                  <td class="official-meta-sep">:</td>
+                  <td class="official-meta-val">الثاني المتوسط</td>
+                </tr>
+                <tr>
+                  <td class="official-meta-lbl">القسم</td>
+                  <td class="official-meta-sep">:</td>
+                  <td class="official-meta-val">التعليم العام</td>
+                </tr>
+                <tr>
+                  <td class="official-meta-lbl">النظام الدراسي</td>
+                  <td class="official-meta-sep">:</td>
+                  <td class="official-meta-val">منتظم</td>
+                </tr>
+                <tr>
+                  <td class="official-meta-lbl">الفصل</td>
+                  <td class="official-meta-sep">:</td>
+                  <td id="sheetClassHeaderVal" class="official-meta-val">10</td>
+                </tr>
+              </table>
+            </td>
+            <td class="official-logo-col">
+              <div class="official-logo-box">
+                <div class="official-dots-wrap" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="font-black text-[16px] leading-none text-black">وزارة التعليم</div>
+                <div class="text-[11px] font-bold leading-tight text-black mt-0.5">Ministry of Education</div>
+                <div class="text-[12px] font-extrabold mt-3 text-black text-center w-full">كشف رصد درجات مادة المهارات الرقمية</div>
+              </div>
+            </td>
+          </tr>
+        </table>
 
-          <div class="exact-moe-right">
-            <div class="exact-dots" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="font-black text-[15px] leading-tight text-black mt-0.5">وزارة التعليم</div>
-            <div class="text-[11px] font-bold leading-tight text-black">Ministry of Education</div>
-            <div class="text-[12px] font-extrabold mt-2 text-black">كشف رصد درجات مادة المهارات الرقمية</div>
-          </div>
-        </div>
-
-        <table class="exact-roster-tbl">
+        <table class="official-roster-tbl">
           <thead>
             <tr>
-              <th rowspan="2" class="w-32">رقم الهوية</th>
-              <th rowspan="2" class="min-w-[165px]">اسم الطالب</th>
-              <th colspan="2">فترة : الأولى</th>
+              <th colspan="2" class="w-1/2" style="background: #e5e7eb;">فترة : الأولى</th>
+              <th colspan="3" class="w-1/2" style="background: #f3f4f6;"></th>
+            </tr>
+            <tr>
+              <th rowspan="2" class="w-36">رقم الهوية</th>
+              <th rowspan="2" class="min-w-[180px]">اسم الطالب</th>
+              <th colspan="2" class="w-44">تقديرات المستمر</th>
               <th rowspan="2" class="w-20">المجموع</th>
             </tr>
             <tr>
-              <th colspan="2">تقديرات المستمر</th>
-            </tr>
-            <tr>
-              <th class="w-32" style="border-top:none;"></th>
-              <th style="border-top:none;"></th>
-              <th class="w-36">المهام<br>الأدائية<br>والمشروعات<br>والتقارير<br>(40)</th>
-              <th class="w-36">تقديرات<br>تحريرية<br>وتطبيقات<br>عملية<br>(60)</th>
-              <th style="border-top:none;"></th>
+              <th class="w-24">المهام<br>الأدائية<br>والمشروعات<br>والتقارير<br>(40)</th>
+              <th class="w-20">تقديرات<br>تحريرية<br>وتطبيقات<br>عملية<br>(60)</th>
             </tr>
           </thead>
-          <tbody id="exactRosterBody"></tbody>
+          <tbody id="officialRosterBody"></tbody>
         </table>
       </div>
     </section>
@@ -603,7 +614,7 @@
       </div>
     </section>
 
-    <!-- شاشة أداء الاختبار (اختيار من القائمة فقط بدون إدخال يدوي) -->
+    <!-- شاشة أداء الاختبار -->
     <section id="page-take-exam" class="page-view max-w-3xl mx-auto space-y-6">
       <div id="preStartCard" class="bg-white rounded-3xl border border-slate-200 p-7 sm:p-9 shadow-md space-y-5">
         <h2 id="runExamTitle" class="text-2xl font-black text-slate-900"></h2>
@@ -650,11 +661,11 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v5',
-      STUDENTS: 'ikhtibarni_students_v5',
-      RESULTS: 'ikhtibarni_results_v5',
-      ADMIN: 'ikhtibarni_admin_v5',
-      IS_ADMIN: 'ikhtibarni_is_admin_v5'
+      EXAMS: 'ikhtibarni_exams_v6',
+      STUDENTS: 'ikhtibarni_students_v6',
+      RESULTS: 'ikhtibarni_results_v6',
+      ADMIN: 'ikhtibarni_admin_v6',
+      IS_ADMIN: 'ikhtibarni_is_admin_v6'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
@@ -771,7 +782,7 @@
       if (name === 'home') updateCounters();
       if (name === 'exams') renderExamsGrid();
       if (name === 'students') renderStudentsRows();
-      if (name === 'results') renderExactSheet();
+      if (name === 'results') renderOfficialSheet();
       if (name === 'settings') populateSettings();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1277,7 +1288,7 @@
       openPage('results');
     }
 
-    function renderExactSheet() {
+    function renderOfficialSheet() {
       const students = readStore(DB.STUDENTS, []);
       const results = readStore(DB.RESULTS, []);
       const filterVal = document.getElementById('rosterClassFilter') ? document.getElementById('rosterClassFilter').value : 'ALL';
@@ -1286,7 +1297,7 @@
         headerClassEl.textContent = filterVal === 'ALL' ? '10' : filterVal.replace('2/', '');
       }
 
-      const tbody = document.getElementById('exactRosterBody');
+      const tbody = document.getElementById('officialRosterBody');
       const combinedRows = [];
 
       students.forEach(st => {
@@ -1305,7 +1316,7 @@
       results.forEach(r => {
         if (filterVal !== 'ALL' && r.grade !== filterVal) return;
         const exists = combinedRows.some(row =>
-          (r.nationalId && row.nationalId && r.nationalId.trim() === row.nationalId.trim()) ||
+          (r.nationalId && row.nationalId && row.nationalId.trim() === row.nationalId.trim()) ||
           row.name.trim().toLowerCase() === r.studentName.trim().toLowerCase()
         );
         if (!exists) {
@@ -1348,19 +1359,21 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Cairo', sans-serif; background: #fff; color: #000; padding: 16px; margin: 0; }
-    .exact-sheet-wrap { width: 100%; max-width: 720px; margin: 0 auto; background: #fff; color: #000; border: 1.5px solid #000; padding: 12px 14px 16px; }
-    .exact-top-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #000; padding-bottom: 6px; }
-    .exact-meta-tbl { border-collapse: collapse; font-size: 12.5px; font-weight: 700; color: #000; }
-    .exact-meta-tbl td { padding: 1px 4px; line-height: 1.38; }
-    .exact-meta-lbl { width: 112px; text-align: right; }
-    .exact-meta-sep { width: 12px; text-align: center; }
-    .exact-meta-val { text-align: right; font-weight: 800; }
-    .exact-moe-right { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 225px; }
-    .exact-dots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 2px 4px; }
-    .exact-dots span { width: 4.5px; height: 4.5px; border-radius: 50%; background: #000; display: block; }
-    .exact-roster-tbl { width: 100%; border-collapse: collapse; font-size: 12px; color: #000; }
-    .exact-roster-tbl th, .exact-roster-tbl td { border: 1px solid #000; padding: 3px 6px; text-align: center; vertical-align: middle; height: 26px; }
-    .exact-roster-tbl th { font-weight: 800; font-size: 11.5px; line-height: 1.22; background: #fff; }
+    .official-sheet-wrap { width: 100%; max-width: 760px; margin: 0 auto; background: #fff; color: #000; border: 2px solid #000; padding: 16px; }
+    .official-header-tbl { width: 100%; border-collapse: collapse; }
+    .official-meta-col { width: 68%; vertical-align: top; padding-left: 15px; }
+    .official-meta-tbl { border-collapse: collapse; font-size: 13px; font-weight: 700; color: #000; width: 100%; }
+    .official-meta-tbl td { padding: 2px 4px; line-height: 1.4; }
+    .official-meta-lbl { width: 120px; text-align: right; }
+    .official-meta-sep { width: 15px; text-align: center; }
+    .official-meta-val { text-align: right; font-weight: 900; }
+    .official-logo-col { width: 32%; vertical-align: top; text-align: left; display: flex; flex-direction: column; align-items: flex-end; }
+    .official-logo-box { width: 100%; }
+    .official-dots-wrap { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 8px; }
+    .official-dots-wrap span { width: 5px; height: 5px; border-radius: 50%; background: #000; display: block; }
+    .official-roster-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; color: #000; margin-top: 10px; }
+    .official-roster-tbl th, .official-roster-tbl td { border: 1.5px solid #000; padding: 6px 4px; text-align: center; vertical-align: middle; height: 32px; }
+    .official-roster-tbl th { font-weight: 900; font-size: 12px; line-height: 1.25; background: #f3f4f6; }
   </style>
 </head>
 <body>${sheetOuter}</body>
@@ -1369,14 +1382,14 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'كشف_رصد_الدرجات.html';
+      a.download = 'كشف_رصد_الدرجات_الرسمي.html';
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function wipeResultsRows() {
       writeStore(DB.RESULTS, []);
-      renderExactSheet();
+      renderOfficialSheet();
       renderStudentsRows();
     }
 
