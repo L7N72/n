@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة اختبرني | نظام الاختبارات وكشف الرصد</title>
+  <title>منصة اختبرني | متوسطة أبي بكر الصديق</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -15,9 +15,13 @@
         extend: {
           fontFamily: { sans: ['Cairo', 'sans-serif'] },
           colors: {
-            primary: {
-              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe',
-              500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3'
+            navy: {
+              50: '#f1f5f9', 100: '#e2e8f0', 200: '#cbd5e1',
+              600: '#16355e', 700: '#0f2544', 800: '#0a1930', 900: '#061020'
+            },
+            gold: {
+              50: '#fdfaf0', 100: '#faf2d6', 200: '#f3e1a6',
+              400: '#cfa94c', 500: '#b8933c', 600: '#9a7628'
             }
           }
         }
@@ -28,8 +32,8 @@
     * { box-sizing: border-box; }
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: #f6f7f9;
+      color: #0f2544;
       margin: 0;
       overflow-x: hidden;
     }
@@ -44,10 +48,10 @@
     .topbar {
       position: sticky;
       top: 0;
-      height: 64px;
+      height: 68px;
       background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 2px solid #b8933c;
       z-index: 1000;
       display: flex;
       align-items: center;
@@ -59,8 +63,8 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -70,21 +74,21 @@
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .burger-btn:hover {
-      background: #eef2ff;
-      border-color: #c7d2fe;
+      background: #fdfaf0;
+      border-color: #b8933c;
     }
     .burger-line {
       width: 22px;
       height: 2.8px;
       border-radius: 999px;
-      background: #1e293b;
+      background: #0f2544;
       transition: transform 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.2s ease, background-color 0.25s ease;
       transform-origin: center;
       pointer-events: none;
     }
     .burger-btn.active .b-line-1 {
       transform: translateY(7.8px) rotate(45deg);
-      background: #4f46e5;
+      background: #9a7628;
     }
     .burger-btn.active .b-line-2 {
       opacity: 0;
@@ -92,16 +96,26 @@
     }
     .burger-btn.active .b-line-3 {
       transform: translateY(-7.8px) rotate(-45deg);
-      background: #4f46e5;
+      background: #9a7628;
+    }
+
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid #b8933c;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 37, 68, 0.12);
     }
 
     .nav-backdrop {
       position: fixed;
-      top: 64px;
+      top: 68px;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(10, 25, 48, 0.45);
       z-index: 900;
       display: none;
     }
@@ -109,14 +123,14 @@
 
     .nav-drawer {
       position: fixed;
-      top: 64px;
+      top: 68px;
       right: 0;
       bottom: 0;
       width: 290px;
       max-width: 85vw;
       background: #ffffff;
-      border-left: 1px solid #e2e8f0;
-      box-shadow: -12px 0 30px rgba(15, 23, 42, 0.16);
+      border-left: 2px solid #b8933c;
+      box-shadow: -12px 0 30px rgba(10, 25, 48, 0.16);
       z-index: 950;
       transform: translateX(100%);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -136,15 +150,15 @@
       border-radius: 12px;
       font-size: 14px;
       font-weight: 700;
-      color: #334155;
+      color: #0f2544;
       background: transparent;
       border: none;
       text-align: right;
       transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
     .nav-item-btn:hover {
-      background: #eef2ff;
-      color: #4338ca;
+      background: #fdfaf0;
+      color: #9a7628;
       transform: translateX(-3px);
     }
     .nav-item-btn.danger { color: #dc2626; }
@@ -242,21 +256,17 @@
       </button>
 
       <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 text-right bg-transparent border-0 p-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center shadow">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2.5l2.85 6.12 6.65.79-4.95 4.56 1.32 6.58L12 17.2l-5.87 3.35 1.32-6.58L2.5 9.41l6.65-.79L12 2.5z"/>
-          </svg>
-        </div>
+        <img id="schoolLogoImg" src="https://i.imgur.com/aNgeJEi.jpeg" alt="شعار متوسطة أبي بكر الصديق" class="brand-logo-img">
         <div>
-          <span class="font-extrabold text-lg text-slate-900 block leading-none">منصة اختبرني</span>
-          <span id="roleSubtitle" class="text-[11px] font-bold text-slate-400">نظام الاختبارات</span>
+          <span class="font-extrabold text-base sm:text-lg text-navy-700 block leading-tight">منصة اختبرني</span>
+          <span id="roleSubtitle" class="text-[11px] font-bold text-gold-600">متوسطة أبي بكر الصديق</span>
         </div>
       </button>
     </div>
 
     <div class="flex items-center gap-2">
-      <span id="adminBadge" class="hidden items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-extrabold">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> وضع الأدمن
+      <span id="adminBadge" class="hidden items-center gap-1.5 bg-gold-50 text-gold-600 border border-gold-400 px-3 py-1 rounded-full text-xs font-extrabold">
+        <span class="w-2 h-2 rounded-full bg-gold-500"></span> وضع الأدمن
       </span>
     </div>
   </header>
@@ -267,14 +277,14 @@
   <!-- القائمة الجانبية -->
   <aside id="navDrawer" class="nav-drawer">
     <div class="overflow-y-auto">
-      <div class="pb-3 mb-3 border-b border-slate-100 flex items-center justify-between">
-        <span class="text-xs font-extrabold text-slate-500">القائمة الرئيسية</span>
-        <span id="drawerRolePill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">زائر / طالب</span>
+      <div class="pb-3 mb-3 border-b border-slate-200 flex items-center justify-between">
+        <span class="text-xs font-extrabold text-navy-700">القائمة الرئيسية</span>
+        <span id="drawerRolePill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-navy-700">طالب</span>
       </div>
       <div id="drawerMenuItems" class="space-y-1"></div>
     </div>
-    <div class="pt-4 border-t border-slate-100 text-center">
-      <p class="text-xs text-slate-400 font-semibold">منصة اختبرني &copy; 2026</p>
+    <div class="pt-4 border-t border-slate-200 text-center">
+      <p class="text-xs text-slate-500 font-semibold">متوسطة أبي بكر الصديق &copy; 2026</p>
     </div>
   </aside>
 
@@ -282,14 +292,14 @@
   <main class="max-w-6xl mx-auto px-4 py-8">
 
     <!-- الصفحة الرئيسية -->
-    <section id="page-home" class="page-view active space-y-8">
-      <div class="bg-gradient-to-l from-primary-700 via-primary-600 to-indigo-600 rounded-3xl p-8 sm:p-12 text-white shadow-xl">
-        <div class="max-w-2xl space-y-4">
-          <span class="inline-block bg-white/15 border border-white/20 text-xs font-bold px-3.5 py-1.5 rounded-full">اختبارات إلكترونية</span>
+    <section id="page-home" class="page-view active space-y-6">
+      <div class="bg-gradient-to-l from-navy-800 via-navy-700 to-navy-600 rounded-3xl p-8 sm:p-11 text-white shadow-xl border-b-4 border-gold-500">
+        <div class="max-w-xl space-y-4">
+          <span class="inline-block bg-gold-500/20 text-gold-200 border border-gold-400/40 text-xs font-extrabold px-3.5 py-1 rounded-full">متوسطة أبي بكر الصديق</span>
           <h1 class="text-3xl sm:text-4xl font-black leading-tight">اختبر معرفتك وتابع نتيجتك</h1>
-          <p class="text-primary-100 text-sm sm:text-base leading-relaxed">ابدأ الاختبار من القائمة أو من الزر بالأسفل.</p>
+          <p class="text-slate-200 text-sm leading-relaxed">ابدأ اختبارك مباشرة من القائمة أو الزر بالأسفل.</p>
           <div class="pt-2 flex flex-wrap gap-3">
-            <button type="button" onclick="openPage('exams')" class="bg-white text-primary-700 hover:bg-primary-50 font-extrabold px-6 py-3 rounded-xl shadow transition">قسم الاختبارات</button>
+            <button type="button" onclick="openPage('exams')" class="bg-gold-500 hover:bg-gold-600 text-navy-900 font-extrabold px-6 py-3 rounded-xl shadow transition">قسم الاختبارات</button>
           </div>
         </div>
       </div>
@@ -299,38 +309,38 @@
     <section id="page-exams" class="page-view space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-black text-slate-900">قسم الاختبارات</h2>
-          <p class="text-sm text-slate-500">اختر الاختبار للبدء</p>
+          <h2 class="text-2xl font-black text-navy-700">قسم الاختبارات</h2>
+          <p class="text-sm text-slate-500">اختر الاختبار لبدء الحل</p>
         </div>
-        <button type="button" id="addExamTopBtn" onclick="openCreateExamForm()" class="hidden bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow transition">+ إضافة اختبار جديد</button>
+        <button type="button" id="addExamTopBtn" onclick="openCreateExamForm()" class="hidden bg-navy-700 hover:bg-navy-800 text-white font-bold px-4 py-2.5 rounded-xl text-sm border border-gold-500/50 shadow transition">+ إضافة اختبار جديد</button>
       </div>
       <div id="examsListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
     <!-- تسجيل دخول الأدمن -->
     <section id="page-login" class="page-view max-w-md mx-auto">
-      <div class="bg-white rounded-3xl border border-slate-200 p-7 sm:p-8 shadow-lg space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 border-t-4 border-t-gold-500 p-7 sm:p-8 shadow-lg space-y-5">
         <div class="text-center space-y-1.5">
-          <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mx-auto text-2xl font-black">🔐</div>
-          <h2 class="text-2xl font-black text-slate-900">تسجيل الدخول</h2>
-          <p class="text-xs text-slate-500">أدخل البريد الإلكتروني وكلمة المرور</p>
+          <img src="https://i.imgur.com/aNgeJEi.jpeg" alt="شعار المدرسة" class="w-16 h-16 rounded-2xl object-cover mx-auto border border-gold-500">
+          <h2 class="text-2xl font-black text-navy-700">تسجيل دخول الأدمن</h2>
+          <p class="text-xs text-slate-500">إدارة الاختبارات والطلاب وكشف الرصد</p>
         </div>
         <form onsubmit="submitAdminLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني</label>
-            <input id="adminEmailInput" type="email" required placeholder="admin@exam.com" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm text-left">
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">البريد الإلكتروني</label>
+            <input id="adminEmailInput" type="email" required placeholder="admin@exam.com" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm text-left">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
-            <input id="adminPassInput" type="password" required placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm text-left">
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">كلمة المرور</label>
+            <input id="adminPassInput" type="password" required placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm text-left">
           </div>
           <p id="loginErrorBox" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-lg text-center"></p>
-          <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl shadow transition">تسجيل الدخول</button>
+          <button type="submit" class="w-full bg-navy-700 hover:bg-navy-800 text-white font-extrabold py-3 rounded-xl shadow transition">تسجيل الدخول</button>
         </form>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center space-y-1.5">
-          <p class="text-[11px] text-slate-500 font-bold">بيانات الدخول الافتراضية:</p>
-          <p class="text-xs font-mono text-slate-700" dir="ltr">admin@exam.com / Admin@1234</p>
-          <button type="button" onclick="fillAdminDemo()" class="text-xs font-extrabold text-primary-600 hover:underline">تعبئة تلقائية سريعة</button>
+        <div class="bg-gold-50 border border-gold-200 rounded-xl p-3 text-center space-y-1.5">
+          <p class="text-[11px] text-slate-600 font-bold">بيانات الدخول الافتراضية:</p>
+          <p class="text-xs font-mono text-navy-700" dir="ltr">admin@exam.com / Admin@1234</p>
+          <button type="button" onclick="fillAdminDemo()" class="text-xs font-extrabold text-gold-600 hover:underline">تعبئة تلقائية</button>
         </div>
       </div>
     </section>
@@ -339,33 +349,33 @@
     <section id="page-create-exam" class="page-view max-w-4xl mx-auto space-y-6">
       <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-          <h2 id="examBuilderHeading" class="text-2xl font-black text-slate-900">إضافة اختبار جديد</h2>
-          <button type="button" onclick="resetExamBuilder()" class="text-xs font-bold text-slate-500 hover:text-slate-800">تفريغ النموذج</button>
+          <h2 id="examBuilderHeading" class="text-2xl font-black text-navy-700">إضافة اختبار جديد</h2>
+          <button type="button" onclick="resetExamBuilder()" class="text-xs font-bold text-slate-500 hover:text-navy-700">تفريغ النموذج</button>
         </div>
 
         <input type="hidden" id="editExamIdInput" value="">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">عنوان الاختبار *</label>
-            <input id="newExamTitle" oninput="clearInlineErrors()" type="text" placeholder="مثال: اختبار الفترة الأولى - المهارات الرقمية" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm">
-            <p id="err-newExamTitle" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة عنوان الاختبار هنا</p>
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">عنوان الاختبار *</label>
+            <input id="newExamTitle" oninput="clearInlineErrors()" type="text" placeholder="مثال: اختبار الفترة الأولى - المهارات الرقمية" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm">
+            <p id="err-newExamTitle" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة عنوان الاختبار</p>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">المدة (بالدقائق)</label>
-            <input id="newExamDuration" type="number" min="1" max="180" value="15" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm">
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">المدة (بالدقائق)</label>
+            <input id="newExamDuration" type="number" min="1" max="180" value="15" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm">
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">وصف الاختبار (اختياري)</label>
-            <input id="newExamDesc" type="text" placeholder="تعليمات للطلاب" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 focus:outline-none text-sm">
+            <label class="block text-xs font-bold text-navy-700 mb-1.5">وصف الاختبار (اختياري)</label>
+            <input id="newExamDesc" type="text" placeholder="تعليمات للطلاب" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-navy-700 focus:outline-none text-sm">
           </div>
         </div>
 
         <div class="space-y-4 pt-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-extrabold text-slate-800">الأسئلة (<span id="questionsCounter">0</span>)</h3>
+            <h3 class="text-lg font-extrabold text-navy-700">الأسئلة (<span id="questionsCounter">0</span>)</h3>
             <div class="flex gap-2">
-              <button type="button" onclick="appendQuestion('mcq')" class="bg-primary-50 text-primary-700 hover:bg-primary-100 font-bold px-3.5 py-2 rounded-xl text-xs transition">+ سؤال اختيار من متعدد</button>
-              <button type="button" onclick="appendQuestion('tf')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold px-3.5 py-2 rounded-xl text-xs transition">+ سؤال صح وخطأ</button>
+              <button type="button" onclick="appendQuestion('mcq')" class="bg-navy-50 text-navy-700 hover:bg-navy-100 border border-navy-200 font-bold px-3.5 py-2 rounded-xl text-xs transition">+ سؤال اختيار من متعدد</button>
+              <button type="button" onclick="appendQuestion('tf')" class="bg-gold-50 text-gold-600 hover:bg-gold-100 border border-gold-300 font-bold px-3.5 py-2 rounded-xl text-xs transition">+ سؤال صح وخطأ</button>
             </div>
           </div>
           <div id="questionsListArea" class="space-y-4"></div>
@@ -374,7 +384,7 @@
 
         <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
           <button type="button" onclick="openPage('exams')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">إلغاء</button>
-          <button type="button" onclick="saveExamData()" class="bg-primary-600 hover:bg-primary-700 text-white font-extrabold px-7 py-2.5 rounded-xl shadow transition">حفظ ونشر الاختبار</button>
+          <button type="button" onclick="saveExamData()" class="bg-navy-700 hover:bg-navy-800 text-white font-extrabold px-7 py-2.5 rounded-xl shadow transition">حفظ ونشر الاختبار</button>
         </div>
       </div>
     </section>
@@ -383,12 +393,12 @@
     <section id="page-students" class="page-view space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-black text-slate-900">جدول الطلاب</h2>
-          <p class="text-sm text-slate-500">إدارة الطلاب ورفع الملفات</p>
+          <h2 class="text-2xl font-black text-navy-700">جدول الطلاب</h2>
+          <p class="text-sm text-slate-500">إضافة الطلاب أو استيرادهم من ملف</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="downloadSampleSheet()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">تحميل قالب Excel</button>
-          <label class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow transition">
+          <button type="button" onclick="downloadSampleSheet()" class="bg-slate-100 hover:bg-slate-200 text-navy-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">تحميل قالب Excel</button>
+          <label class="bg-navy-700 hover:bg-navy-800 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow transition">
             رفع ملف طلاب (XLSX / CSV)
             <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importStudentsFile(event)" class="hidden">
           </label>
@@ -397,15 +407,15 @@
 
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3 items-start">
         <div class="sm:col-span-2">
-          <input id="stuNameInput" oninput="clearInlineErrors()" type="text" placeholder="اسم الطالب الكامل *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary-600 focus:outline-none">
-          <p id="err-stuNameInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة الاسم هنا</p>
+          <input id="stuNameInput" oninput="clearInlineErrors()" type="text" placeholder="اسم الطالب الكامل *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
+          <p id="err-stuNameInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة الاسم</p>
         </div>
         <div>
-          <input id="stuNationalIdInput" oninput="clearInlineErrors()" type="text" placeholder="رقم الهوية *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-primary-600 focus:outline-none">
-          <p id="err-stuNationalIdInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة رقم الهوية هنا</p>
+          <input id="stuNationalIdInput" oninput="clearInlineErrors()" type="text" placeholder="رقم الهوية *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
+          <p id="err-stuNationalIdInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة رقم الهوية</p>
         </div>
         <div>
-          <select id="stuGradeInput" onchange="clearInlineErrors()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:border-primary-600 focus:outline-none">
+          <select id="stuGradeInput" onchange="clearInlineErrors()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:border-navy-700 focus:outline-none">
             <option value="">-- اختر الفصل --</option>
             <option value="2/1">2/1</option>
             <option value="2/2">2/2</option>
@@ -418,20 +428,20 @@
             <option value="2/9">2/9</option>
             <option value="2/10">2/10</option>
           </select>
-          <p id="err-stuGradeInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى اختيار الفصل هنا</p>
+          <p id="err-stuGradeInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى اختيار الفصل</p>
         </div>
-        <button type="button" onclick="addStudentRow()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition">+ إضافة طالب</button>
+        <button type="button" onclick="addStudentRow()" class="bg-gold-500 hover:bg-gold-600 text-navy-900 font-extrabold py-2.5 rounded-xl text-sm transition">+ إضافة طالب</button>
       </div>
       <p id="fileImportStatus" class="hidden text-xs font-bold text-red-600"></p>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <input id="stuSearchBox" oninput="renderStudentsRows()" type="text" placeholder="ابحث بالاسم أو رقم الهوية أو الفصل..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs w-72 focus:border-primary-600 focus:outline-none">
+          <input id="stuSearchBox" oninput="renderStudentsRows()" type="text" placeholder="بحث بالاسم أو الهوية أو الفصل..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs w-72 focus:border-navy-700 focus:outline-none">
           <button type="button" onclick="wipeStudentsRows()" class="text-xs font-bold text-red-600 hover:underline">حذف جميع الطلاب</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-sm">
-            <thead class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+            <thead class="bg-navy-50 text-navy-700 text-xs font-extrabold border-b border-slate-200">
               <tr>
                 <th class="p-3.5">#</th>
                 <th class="p-3.5">اسم الطالب</th>
@@ -451,7 +461,7 @@
     <!-- نتائج الاختبارات -->
     <section id="page-results" class="page-view space-y-5">
       <div class="no-print flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-2xl font-black text-slate-900">نتائج الاختبارات</h2>
+        <h2 class="text-2xl font-black text-navy-700">نتائج الاختبارات</h2>
         <div class="flex flex-wrap items-center gap-2">
           <select id="rosterClassFilter" onchange="renderOfficialSheet()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
             <option value="ALL">جميع الفصول (10)</option>
@@ -466,8 +476,8 @@
             <option value="2/9">2/9</option>
             <option value="2/10">2/10</option>
           </select>
-          <button type="button" onclick="downloadOfficialSheetFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">تصدير الكشف (مطابق للنموذج)</button>
-          <button type="button" onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة</button>
+          <button type="button" onclick="downloadOfficialSheetFile()" class="bg-gold-500 hover:bg-gold-600 text-navy-900 font-extrabold px-4 py-2 rounded-xl text-xs shadow transition">تصدير الكشف</button>
+          <button type="button" onclick="window.print()" class="bg-navy-700 hover:bg-navy-800 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة</button>
           <button type="button" onclick="wipeResultsRows()" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-4 py-2 rounded-xl text-xs transition">مسح النتائج</button>
         </div>
       </div>
@@ -502,22 +512,22 @@
     <!-- إعدادات الحساب -->
     <section id="page-settings" class="page-view max-w-2xl mx-auto space-y-6">
       <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
-        <h2 class="text-2xl font-black text-slate-900 border-b border-slate-100 pb-4">إعدادات الحساب</h2>
+        <h2 class="text-2xl font-black text-navy-700 border-b border-slate-100 pb-4">إعدادات الحساب</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+            <label class="block text-xs font-bold text-navy-700 mb-1">البريد الإلكتروني</label>
             <input id="cfgEmailInput" oninput="clearInlineErrors()" type="email" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-left">
-            <p id="err-cfgEmailInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة البريد الإلكتروني هنا</p>
+            <p id="err-cfgEmailInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة البريد الإلكتروني</p>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+            <label class="block text-xs font-bold text-navy-700 mb-1">كلمة المرور</label>
             <input id="cfgPassInput" oninput="clearInlineErrors()" type="text" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-left">
-            <p id="err-cfgPassInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة كلمة المرور هنا</p>
+            <p id="err-cfgPassInput" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة كلمة المرور</p>
           </div>
         </div>
         <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-          <span id="settingsSavedNote" class="hidden text-xs font-extrabold text-emerald-600">تم حفظ الإعدادات بنجاح.</span>
-          <button type="button" onclick="saveAdminConfig()" class="bg-primary-600 hover:bg-primary-700 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition mr-auto">حفظ الإعدادات</button>
+          <span id="settingsSavedNote" class="hidden text-xs font-extrabold text-gold-600">تم حفظ الإعدادات.</span>
+          <button type="button" onclick="saveAdminConfig()" class="bg-navy-700 hover:bg-navy-800 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition mr-auto">حفظ الإعدادات</button>
         </div>
       </div>
     </section>
@@ -525,20 +535,20 @@
     <!-- شاشة أداء الاختبار -->
     <section id="page-take-exam" class="page-view max-w-3xl mx-auto space-y-6">
       <div id="preStartCard" class="bg-white rounded-3xl border border-slate-200 p-7 sm:p-9 shadow-md space-y-5">
-        <h2 id="runExamTitle" class="text-2xl font-black text-slate-900"></h2>
+        <h2 id="runExamTitle" class="text-2xl font-black text-navy-700"></h2>
         <p id="runExamInfo" class="text-xs font-bold text-slate-500"></p>
 
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
-          <h3 class="text-sm font-extrabold text-slate-800">بيانات الطالب</h3>
+          <h3 class="text-sm font-extrabold text-navy-700">بيانات الطالب</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب الثلاثي *</label>
-              <input id="manualStudentName" oninput="clearInlineErrors()" type="text" placeholder="مثال: محمد أحمد العتيبي" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-primary-600 focus:outline-none">
+              <label class="block text-xs font-bold text-navy-700 mb-1">اسم الطالب *</label>
+              <input id="manualStudentName" oninput="clearInlineErrors()" type="text" placeholder="اكتب اسم الطالب" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-navy-700 focus:outline-none">
               <p id="err-manualStudentName" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة اسم الطالب</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">الصف / الفصل *</label>
-              <input id="manualStudentGrade" oninput="clearInlineErrors()" type="text" placeholder="مثال: 2/1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-primary-600 focus:outline-none">
+              <label class="block text-xs font-bold text-navy-700 mb-1">الصف / الفصل *</label>
+              <input id="manualStudentGrade" oninput="clearInlineErrors()" type="text" placeholder="مثال: 2/1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-navy-700 focus:outline-none">
               <p id="err-manualStudentGrade" class="hidden text-xs font-bold text-red-600 mt-1">يرجى كتابة الصف أو الفصل</p>
             </div>
           </div>
@@ -546,7 +556,7 @@
 
         <div class="flex gap-3 pt-2">
           <button type="button" onclick="openPage('exams')" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">رجوع</button>
-          <button id="startQuizActionBtn" type="button" onclick="startManualQuizNow()" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl shadow transition">ابدأ الاختبار الآن</button>
+          <button id="startQuizActionBtn" type="button" onclick="startManualQuizNow()" class="flex-1 bg-navy-700 hover:bg-navy-800 text-white font-extrabold py-3 rounded-xl shadow transition">ابدأ الاختبار الآن</button>
         </div>
       </div>
 
@@ -554,9 +564,9 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <span id="runnerNameBadge" class="text-xs font-bold text-slate-500 block"></span>
-            <span id="runnerQuestionCounter" class="text-sm font-black text-slate-900"></span>
+            <span id="runnerQuestionCounter" class="text-sm font-black text-navy-700"></span>
           </div>
-          <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-1.5 rounded-xl font-black text-sm" dir="ltr">
+          <div class="bg-gold-50 border border-gold-300 text-gold-600 px-4 py-1.5 rounded-xl font-black text-sm" dir="ltr">
             ⏱ <span id="runnerClock">00:00</span>
           </div>
         </div>
@@ -564,9 +574,9 @@
         <div id="runnerQuestionBox" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5"></div>
 
         <div class="flex items-center justify-between gap-3">
-          <button id="btnPrevQ" type="button" onclick="goPrevQ()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-sm">السابق</button>
-          <button id="btnNextQ" type="button" onclick="goNextQ()" class="px-6 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm">التالي</button>
-          <button id="btnFinishQ" type="button" onclick="submitQuizNow()" class="hidden px-7 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">تسليم الاختبار</button>
+          <button id="btnPrevQ" type="button" onclick="goPrevQ()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-navy-700 font-bold text-sm">السابق</button>
+          <button id="btnNextQ" type="button" onclick="goNextQ()" class="px-6 py-2.5 rounded-xl bg-navy-700 text-white font-bold text-sm">التالي</button>
+          <button id="btnFinishQ" type="button" onclick="submitQuizNow()" class="hidden px-7 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-900 font-extrabold text-sm shadow">تسليم الاختبار</button>
         </div>
       </div>
     </section>
@@ -575,11 +585,11 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v12',
-      STUDENTS: 'ikhtibarni_students_v12',
-      RESULTS: 'ikhtibarni_results_v12',
-      ADMIN: 'ikhtibarni_admin_v12',
-      IS_ADMIN: 'ikhtibarni_is_admin_v12'
+      EXAMS: 'ikhtibarni_exams_v13',
+      STUDENTS: 'ikhtibarni_students_v13',
+      RESULTS: 'ikhtibarni_results_v13',
+      ADMIN: 'ikhtibarni_admin_v13',
+      IS_ADMIN: 'ikhtibarni_is_admin_v13'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
@@ -641,13 +651,13 @@
 
       badge.classList.toggle('hidden', !admin);
       badge.classList.toggle('inline-flex', admin);
-      if (addExamTop) addExamTop.classList.toggle('hidden', !admin);
+      addExamTop.classList.toggle('hidden', !admin);
 
-      pill.textContent = admin ? 'أدمن' : 'زائر / طالب';
+      pill.textContent = admin ? 'أدمن' : 'طالب';
       pill.className = admin
-        ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
-        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-      sub.textContent = admin ? 'لوحة الإدارة' : 'نظام الاختبارات';
+        ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-600'
+        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-navy-700';
+      sub.textContent = admin ? 'لوحة الأدمن' : 'متوسطة أبي بكر الصديق';
 
       const menuList = [
         { label: 'الصفحة الرئيسية', icon: '🏠', action: () => openPage('home') },
@@ -739,8 +749,8 @@
         grid.innerHTML = `
           <div class="col-span-full bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center space-y-3">
             <p class="text-4xl">📭</p>
-            <h3 class="text-lg font-extrabold text-slate-800">لا توجد اختبارات مضافة</h3>
-            <p class="text-xs text-slate-500">${admin ? 'أضف اختباراً جديداً من الزر بالأعلى.' : 'لا توجد اختبارات متاحة حالياً.'}</p>
+            <h3 class="text-lg font-extrabold text-navy-700">لا توجد اختبارات مضافة</h3>
+            <p class="text-xs text-slate-500">${admin ? 'اضغط "+ إضافة اختبار جديد" لإنشاء اختبار.' : 'لا توجد اختبارات متاحة حالياً.'}</p>
           </div>`;
         return;
       }
@@ -748,17 +758,17 @@
       grid.innerHTML = exams.map(ex => `
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-primary-600">
-              <span class="bg-primary-50 px-2.5 py-1 rounded-lg">${ex.questions.length} سؤال</span>
-              <span class="text-slate-400">⏱ ${ex.duration} دقيقة</span>
+            <div class="flex items-center justify-between text-xs font-bold text-gold-600">
+              <span class="bg-gold-50 border border-gold-200 px-2.5 py-1 rounded-lg">${ex.questions.length} سؤال</span>
+              <span class="text-slate-500">⏱ ${ex.duration} دقيقة</span>
             </div>
-            <h3 class="text-lg font-black text-slate-900">${esc(ex.title)}</h3>
+            <h3 class="text-lg font-black text-navy-700">${esc(ex.title)}</h3>
             <p class="text-xs text-slate-500">${esc(ex.description || 'اختبار إلكتروني')}</p>
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-            <button type="button" onclick="prepareManualQuiz('${ex.id}')" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-xl text-xs transition">بدء الاختبار</button>
+            <button type="button" onclick="prepareManualQuiz('${ex.id}')" class="flex-1 bg-navy-700 hover:bg-navy-800 text-white font-bold py-2.5 rounded-xl text-xs transition">بدء الاختبار</button>
             ${admin ? `
-              <button type="button" onclick="loadExamForEdit('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs">تعديل</button>
+              <button type="button" onclick="loadExamForEdit('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-gold-50 text-gold-600 hover:bg-gold-100 font-bold text-xs">تعديل</button>
               <button type="button" onclick="removeExamItem('${ex.id}')" class="px-3 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs">حذف</button>
             ` : ''}
           </div>
@@ -807,22 +817,22 @@
       area.innerHTML = draftQuestions.map((q, qi) => `
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-primary-700">السؤال ${qi + 1} (${q.type === 'tf' ? 'صح وخطأ' : 'اختيار من متعدد'})</span>
+            <span class="text-xs font-extrabold text-navy-700">السؤال ${qi + 1} (${q.type === 'tf' ? 'صح وخطأ' : 'اختيار من متعدد'})</span>
             <button type="button" onclick="deleteDraftQuestion(${qi})" class="text-xs font-bold text-red-600 hover:underline">حذف السؤال</button>
           </div>
-          <input type="text" value="${esc(q.text)}" oninput="draftQuestions[${qi}].text = this.value; clearInlineErrors()" placeholder="اكتب نص السؤال هنا..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:border-primary-600 focus:outline-none">
+          <input type="text" value="${esc(q.text)}" oninput="draftQuestions[${qi}].text = this.value; clearInlineErrors()" placeholder="اكتب نص السؤال هنا..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             ${q.options.map((opt, oi) => `
-              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border ${q.correctIndex === oi ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'}">
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border ${q.correctIndex === oi ? 'border-gold-500 ring-1 ring-gold-500' : 'border-slate-200'}">
                 <input type="radio" name="ans_q_${qi}" ${q.correctIndex === oi ? 'checked' : ''} onchange="draftQuestions[${qi}].correctIndex = ${oi}; paintDraftQuestions()">
                 ${q.type === 'tf'
-                  ? `<span class="text-sm font-bold text-slate-800">${opt}</span>`
+                  ? `<span class="text-sm font-bold text-navy-700">${opt}</span>`
                   : `<input type="text" value="${esc(opt)}" oninput="draftQuestions[${qi}].options[${oi}] = this.value; clearInlineErrors()" placeholder="الخيار ${oi + 1}" class="w-full text-xs focus:outline-none">`
                 }
               </div>
             `).join('')}
           </div>
-          <p class="text-[11px] text-emerald-700 font-bold">* حدد الدائرة بجانب الإجابة الصحيحة.</p>
+          <p class="text-[11px] text-gold-600 font-bold">* حدد الدائرة بجانب الإجابة الصحيحة.</p>
         </div>
       `).join('');
     }
@@ -832,7 +842,6 @@
       const title = document.getElementById('newExamTitle').value.trim();
       const description = document.getElementById('newExamDesc').value.trim();
       const duration = parseInt(document.getElementById('newExamDuration').value, 10) || 15;
-      const passScore = 60;
       const editId = document.getElementById('editExamIdInput').value;
 
       let hasError = false;
@@ -849,9 +858,9 @@
       const list = readStore(DB.EXAMS, []);
       if (editId) {
         const idx = list.findIndex(item => item.id === editId);
-        if (idx !== -1) list[idx] = { ...list[idx], title, description, duration, passScore, questions: draftQuestions };
+        if (idx !== -1) list[idx] = { ...list[idx], title, description, duration, questions: draftQuestions };
       } else {
-        list.unshift({ id: 'ex_' + Date.now(), title, description, duration, passScore, questions: draftQuestions });
+        list.unshift({ id: 'ex_' + Date.now(), title, description, duration, questions: draftQuestions });
       }
       writeStore(DB.EXAMS, list);
       openPage('exams');
@@ -943,12 +952,12 @@
 
           writeStore(DB.STUDENTS, arr);
           renderStudentsRows();
-          statusEl.className = 'text-xs font-bold text-emerald-600';
-          statusEl.textContent = `تم استيراد ${count} طالب بنجاح.`;
+          statusEl.className = 'text-xs font-bold text-gold-600';
+          statusEl.textContent = `تم استيراد ${count} طالب.`;
           statusEl.classList.remove('hidden');
         } catch (_) {
           statusEl.className = 'text-xs font-bold text-red-600';
-          statusEl.textContent = 'تعذر قراءة الملف. تأكد من صيغة Excel أو CSV.';
+          statusEl.textContent = 'تعذر قراءة الملف.';
           statusEl.classList.remove('hidden');
         }
         ev.target.value = '';
@@ -976,7 +985,7 @@
       const tbody = document.getElementById('studentsRowsBody');
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-xs text-slate-400">لا يوجد طلاب مسجلون حالياً.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-xs text-slate-400">لا يوجد طلاب مسجلون.</td></tr>`;
         return;
       }
 
@@ -988,10 +997,10 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3.5 text-xs font-bold text-slate-400">${idx + 1}</td>
-            <td class="p-3.5 font-extrabold text-slate-800">${esc(st.name)}</td>
+            <td class="p-3.5 font-extrabold text-navy-700">${esc(st.name)}</td>
             <td class="p-3.5 text-xs font-mono text-slate-600">${esc(st.nationalId || '-')}</td>
             <td class="p-3.5 text-xs font-bold text-slate-700">${esc(st.grade || '-')}</td>
-            <td class="p-3.5">${last ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">اختبر</span>' : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">لم يختبر بعد</span>'}</td>
+            <td class="p-3.5">${last ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gold-50 text-gold-600 border border-gold-200">اختبر</span>' : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">لم يختبر</span>'}</td>
             <td class="p-3.5 text-xs font-bold">${last ? `${last.examScore60}/60` : '-'}</td>
             <td class="p-3.5">
               <button type="button" onclick="removeStudentRow('${st.id}')" class="text-red-500 hover:underline text-xs font-bold">حذف</button>
@@ -1091,11 +1100,11 @@
       document.getElementById('runnerQuestionCounter').textContent = `السؤال ${qPointer + 1} من ${total}`;
 
       document.getElementById('runnerQuestionBox').innerHTML = `
-        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed">${esc(q.text)}</h3>
+        <h3 class="text-lg sm:text-xl font-extrabold text-navy-700 leading-relaxed">${esc(q.text)}</h3>
         <div class="space-y-2.5">
           ${q.options.map((opt, idx) => `
-            <button type="button" onclick="chooseOption(${idx})" class="w-full text-right p-4 rounded-2xl border-2 transition flex items-center gap-3 font-bold text-sm ${pickedAnswers[qPointer] === idx ? 'border-primary-600 bg-primary-50 text-primary-800' : 'border-slate-200 hover:border-primary-300 bg-white text-slate-700'}">
-              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${pickedAnswers[qPointer] === idx ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600'}">${idx + 1}</span>
+            <button type="button" onclick="chooseOption(${idx})" class="w-full text-right p-4 rounded-2xl border-2 transition flex items-center gap-3 font-bold text-sm ${pickedAnswers[qPointer] === idx ? 'border-navy-700 bg-gold-50 text-navy-800' : 'border-slate-200 hover:border-gold-400 bg-white text-slate-700'}">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${pickedAnswers[qPointer] === idx ? 'bg-navy-700 text-gold-400' : 'bg-slate-100 text-navy-700'}">${idx + 1}</span>
               <span>${esc(opt)}</span>
             </button>
           `).join('')}
@@ -1123,7 +1132,6 @@
       });
       const total = activeQuiz.questions.length;
       const percent = Math.round((score / total) * 100);
-      const passed = percent >= (activeQuiz.passScore || 60);
 
       const examScoreOutOf60 = Math.round((score / total) * 60);
       const tasksDefault = 40;
@@ -1136,7 +1144,7 @@
         grade: enteringStudentObj.grade,
         examId: activeQuiz.id,
         examTitle: activeQuiz.title,
-        score, total, percent, passed,
+        score, total, percent,
         tasksScore: tasksDefault,
         examScore60: examScoreOutOf60,
         total100: totalOutOf100,
