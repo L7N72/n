@@ -585,11 +585,11 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v14',
-      STUDENTS: 'ikhtibarni_students_v14',
-      RESULTS: 'ikhtibarni_results_v14',
-      ADMIN: 'ikhtibarni_admin_v14',
-      IS_ADMIN: 'ikhtibarni_is_admin_v14'
+      EXAMS: 'ikhtibarni_exams_v15',
+      STUDENTS: 'ikhtibarni_students_v15',
+      RESULTS: 'ikhtibarni_results_v15',
+      ADMIN: 'ikhtibarni_admin_v15',
+      IS_ADMIN: 'ikhtibarni_is_admin_v15'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
@@ -1179,6 +1179,19 @@
 
       const tbody = document.getElementById('officialRosterBody');
       const filtered = filterVal === 'ALL' ? results : results.filter(r => r.grade === filterVal);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="p-12 text-center">
+              <div class="py-12 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 space-y-2">
+                <p class="text-3xl">📭</p>
+                <p class="text-base font-bold text-slate-500">لم يرفع جدول النتائج إلى الآن</p>
+              </div>
+            </td>
+          </tr>`;
+        return;
+      }
 
       const totalRows = Math.max(24, filtered.length);
       let html = '';
