@@ -153,7 +153,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* كشف الرصد المطابق تماماً للصورة IMG_3258.jpeg */
+    /* كشف الرصد المطابق تماماً للصورة */
     .exact-sheet-wrap {
       width: 100%;
       max-width: 720px;
@@ -484,7 +484,7 @@
       </div>
     </section>
 
-    <!-- نتائج الاختبارات (مطابقة تماماً للصورة IMG_3258.jpeg) -->
+    <!-- نتائج الاختبارات (مطابقة تماماً للصورة) -->
     <section id="page-results" class="page-view space-y-5">
       <div class="no-print flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl font-black text-slate-900">نتائج الاختبارات</h2>
@@ -1274,7 +1274,6 @@
       resList.unshift(rec);
       writeStore(DB.RESULTS, resList);
 
-      // انتقال مباشر إلى كشف الرصد دون أي نافذة منبثقة
       openPage('results');
     }
 
