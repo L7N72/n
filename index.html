@@ -585,11 +585,11 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v13',
-      STUDENTS: 'ikhtibarni_students_v13',
-      RESULTS: 'ikhtibarni_results_v13',
-      ADMIN: 'ikhtibarni_admin_v13',
-      IS_ADMIN: 'ikhtibarni_is_admin_v13'
+      EXAMS: 'ikhtibarni_exams_v14',
+      STUDENTS: 'ikhtibarni_students_v14',
+      RESULTS: 'ikhtibarni_results_v14',
+      ADMIN: 'ikhtibarni_admin_v14',
+      IS_ADMIN: 'ikhtibarni_is_admin_v14'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
@@ -930,24 +930,35 @@
           let count = 0;
 
           rows.forEach((row, idx) => {
-            if (!row || !row[0]) return;
-            const firstCol = String(row[0]).trim();
-            const secondCol = row[1] ? String(row[1]).trim() : '';
-            const thirdCol = row[2] ? String(row[2]).trim() : '2/1';
+            if (!row || row.length === 0) return;
 
-            if (idx === 0 && (firstCol.includes('الاسم') || firstCol.includes('هوية') || firstCol.toLowerCase().includes('name'))) return;
+            const firstCol = String(row[0] || '').trim();
+            const secondCol = String(row[1] || '').trim();
+            const thirdCol = String(row[2] || '').trim();
+
+            const isHeader =
+              firstCol.includes('الاسم') ||
+              secondCol.includes('الاسم') ||
+              firstCol.includes('هوية') ||
+              secondCol.includes('هوية') ||
+              firstCol.toLowerCase().includes('name') ||
+              secondCol.toLowerCase().includes('name') ||
+              firstCol === 'م';
+            if (isHeader) return;
 
             let name = firstCol;
             let nationalId = secondCol;
-            let grade = thirdCol;
+            let grade = thirdCol || '2/1';
 
-            if (/^\d{8,12}$/.test(firstCol) && secondCol && !/^\d{8,12}$/.test(secondCol)) {
+            if (/^\d{7,12}$/.test(firstCol) && secondCol && !/^\d{7,12}$/.test(secondCol)) {
               nationalId = firstCol;
               name = secondCol;
             }
 
-            arr.push({ id: 'st_' + Date.now() + '_' + idx, name, nationalId, grade });
-            count++;
+            if (name && nationalId) {
+              arr.push({ id: 'st_' + Date.now() + '_' + idx, name, nationalId, grade });
+              count++;
+            }
           });
 
           writeStore(DB.STUDENTS, arr);
