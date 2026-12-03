@@ -179,68 +179,9 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* كشف الرصد الرسمي */
-    .official-sheet-wrap {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      background: #ffffff;
-      color: #000000;
-      border: 2px solid #000000;
-      padding: 0;
-      font-family: 'Cairo', sans-serif;
-    }
-    .official-banner-box {
-      width: 100%;
-      position: relative;
-      border-bottom: 1.5px solid #000000;
-      background: #ffffff;
-    }
-    .official-banner-img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .official-class-overlay {
-      position: absolute;
-      bottom: 8.5%;
-      right: 54.5%;
-      background: #ffffff;
-      padding: 0 8px;
-      font-weight: 900;
-      font-size: clamp(11px, 2.2vw, 15px);
-      color: #000000;
-      line-height: 1.2;
-    }
-    .official-roster-tbl {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      color: #000000;
-    }
-    .official-roster-tbl th,
-    .official-roster-tbl td {
-      border: 1.5px solid #000000;
-      padding: 6px 5px;
-      text-align: center;
-      vertical-align: middle;
-      height: 32px;
-    }
-    .official-roster-tbl th {
-      font-weight: 900;
-      font-size: 12px;
-      line-height: 1.25;
-      background: #e5e7eb;
-    }
-    .official-roster-tbl tr:first-child th {
-      border-top: none;
-    }
-
     @media print {
       .no-print, .topbar, .nav-backdrop, .nav-drawer { display: none !important; }
       body { background: #ffffff !important; margin: 0; padding: 0; }
-      .official-sheet-wrap { border: 2px solid #000 !important; max-width: 100% !important; box-shadow: none !important; }
-      .official-roster-tbl th { background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -482,33 +423,7 @@
         </div>
       </div>
 
-      <div id="officialSheetWrap" class="official-sheet-wrap shadow-sm hidden">
-        <div class="official-banner-box">
-          <img src="https://i.imgur.com/hn2WOBg.jpeg" alt="ترويسة وزارة التعليم وكشف رصد الدرجات" class="official-banner-img">
-          <span id="sheetClassHeaderVal" class="official-class-overlay">10</span>
-        </div>
-
-        <table class="official-roster-tbl">
-          <thead>
-            <tr>
-              <th colspan="5" style="background: #e5e7eb; font-size: 13px; font-weight: 900;">فترة : الأولى</th>
-            </tr>
-            <tr>
-              <th rowspan="2" class="w-36">رقم الهوية</th>
-              <th rowspan="2" class="min-w-[190px]">اسم الطالب</th>
-              <th colspan="2">تقديرات المستمر</th>
-              <th rowspan="2" class="w-24">المجموع</th>
-            </tr>
-            <tr>
-              <th class="w-28">المهام<br>الأدائية<br>والمشروعات<br>والتقارير<br>(40)</th>
-              <th class="w-28">تقديرات<br>تحريرية<br>وتطبيقات<br>عملية<br>(60)</th>
-            </tr>
-          </thead>
-          <tbody id="officialRosterBody"></tbody>
-        </table>
-      </div>
-
-      <div id="noResultsPlaceholder" class="p-12 text-center max-w-2xl mx-auto my-8">
+      <div id="noResultsPlaceholder" class="p-8 text-center max-w-2xl mx-auto my-6">
         <div class="py-16 border-2 border-dashed border-slate-300 rounded-3xl bg-white space-y-3 shadow-sm">
           <p class="text-5xl">📭</p>
           <h3 class="text-xl font-black text-navy-700">لم يرفع جدول النتائج الى الآن</h3>
@@ -593,11 +508,11 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v16',
-      STUDENTS: 'ikhtibarni_students_v16',
-      RESULTS: 'ikhtibarni_results_v16',
-      ADMIN: 'ikhtibarni_admin_v16',
-      IS_ADMIN: 'ikhtibarni_is_admin_v16'
+      EXAMS: 'ikhtibarni_exams_v17',
+      STUDENTS: 'ikhtibarni_students_v17',
+      RESULTS: 'ikhtibarni_results_v17',
+      ADMIN: 'ikhtibarni_admin_v17',
+      IS_ADMIN: 'ikhtibarni_is_admin_v17'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
@@ -1178,75 +1093,11 @@
     }
 
     function renderOfficialSheet() {
-      const results = readStore(DB.RESULTS, []);
-      const filterVal = document.getElementById('rosterClassFilter') ? document.getElementById('rosterClassFilter').value : 'ALL';
-      const headerClassEl = document.getElementById('sheetClassHeaderVal');
-      if (headerClassEl) {
-        headerClassEl.textContent = filterVal === 'ALL' ? '10' : filterVal.replace('2/', '');
-      }
-
-      const tbody = document.getElementById('officialRosterBody');
-      const filtered = filterVal === 'ALL' ? results : results.filter(r => r.grade === filterVal);
-      
-      const sheetWrap = document.getElementById('officialSheetWrap');
-      const placeholder = document.getElementById('noResultsPlaceholder');
-
-      if (filtered.length === 0) {
-        sheetWrap.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        return;
-      }
-
-      sheetWrap.classList.remove('hidden');
-      placeholder.classList.add('hidden');
-
-      const totalRows = Math.max(24, filtered.length);
-      let html = '';
-      for (let i = 0; i < totalRows; i++) {
-        const r = filtered[i];
-        html += `
-          <tr>
-            <td class="font-bold">${r ? esc(r.nationalId) : ''}</td>
-            <td class="font-bold text-right">${r ? esc(r.studentName) : ''}</td>
-            <td class="font-bold">${r ? r.tasksScore : ''}</td>
-            <td class="font-bold">${r ? r.examScore60 : ''}</td>
-            <td class="font-extrabold">${r ? r.total100 : ''}</td>
-          </tr>`;
-      }
-      tbody.innerHTML = html;
+      // تم الاكتفاء بحاوية التنبيه الفارغ وتجاوز عرض الجدول والصور
     }
 
     function downloadOfficialSheetFile() {
-      const sheetOuter = document.getElementById('officialSheetWrap').outerHTML;
-      const docContent = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <title>كشف رصد درجات مادة المهارات الرقمية</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"><\/script>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Cairo', sans-serif; background: #fff; color: #000; padding: 16px; margin: 0; }
-    .official-sheet-wrap { width: 100%; max-width: 820px; margin: 0 auto; background: #fff; color: #000; border: 2px solid #000; padding: 0; }
-    .official-banner-box { width: 100%; position: relative; border-bottom: 1.5px solid #000; background: #fff; }
-    .official-banner-img { width: 100%; height: auto; display: block; }
-    .official-class-overlay { position: absolute; bottom: 8.5%; right: 54.5%; background: #fff; padding: 0 8px; font-weight: 900; font-size: 14px; color: #000; line-height: 1.2; }
-    .official-roster-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; color: #000; }
-    .official-roster-tbl th, .official-roster-tbl td { border: 1.5px solid #000; padding: 6px 5px; text-align: center; vertical-align: middle; height: 32px; }
-    .official-roster-tbl th { font-weight: 900; font-size: 12px; line-height: 1.25; background: #e5e7eb; }
-    .official-roster-tbl tr:first-child th { border-top: none; }
-  </style>
-</head>
-<body>${sheetOuter}</body>
-</html>`;
-      const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'كشف_رصد_الدرجات_الرسمي.html';
-      a.click();
-      URL.revokeObjectURL(url);
+      alert('لا توجد بيانات لتصديرها.');
     }
 
     function wipeResultsRows() {
@@ -1280,7 +1131,7 @@
     }
 
     function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": ''. '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     rebuildDrawerLinks();
