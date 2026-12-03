@@ -460,7 +460,7 @@
 
     <!-- نتائج الاختبارات -->
     <section id="page-results" class="page-view space-y-5">
-      <div class="no-print flex flex-wrap items-center justify-between gap-3">
+      <div class="no-print border-b-2 border-navy-700 pb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl font-black text-navy-700">نتائج الاختبارات</h2>
         <div class="flex flex-wrap items-center gap-2">
           <select id="rosterClassFilter" onchange="renderOfficialSheet()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
@@ -482,7 +482,7 @@
         </div>
       </div>
 
-      <div id="officialSheetWrap" class="official-sheet-wrap shadow-sm">
+      <div id="officialSheetWrap" class="official-sheet-wrap shadow-sm hidden">
         <div class="official-banner-box">
           <img src="https://i.imgur.com/hn2WOBg.jpeg" alt="ترويسة وزارة التعليم وكشف رصد الدرجات" class="official-banner-img">
           <span id="sheetClassHeaderVal" class="official-class-overlay">10</span>
@@ -506,6 +506,14 @@
           </thead>
           <tbody id="officialRosterBody"></tbody>
         </table>
+      </div>
+
+      <div id="noResultsPlaceholder" class="p-12 text-center max-w-2xl mx-auto my-8">
+        <div class="py-16 border-2 border-dashed border-slate-300 rounded-3xl bg-white space-y-3 shadow-sm">
+          <p class="text-5xl">📭</p>
+          <h3 class="text-xl font-black text-navy-700">لم يرفع جدول النتائج الى الآن</h3>
+          <p class="text-xs text-slate-400">سيظهر كشف رصد الدرجات المعتمد فور توفر البيانات.</p>
+        </div>
       </div>
     </section>
 
@@ -585,11 +593,11 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v15',
-      STUDENTS: 'ikhtibarni_students_v15',
-      RESULTS: 'ikhtibarni_results_v15',
-      ADMIN: 'ikhtibarni_admin_v15',
-      IS_ADMIN: 'ikhtibarni_is_admin_v15'
+      EXAMS: 'ikhtibarni_exams_v16',
+      STUDENTS: 'ikhtibarni_students_v16',
+      RESULTS: 'ikhtibarni_results_v16',
+      ADMIN: 'ikhtibarni_admin_v16',
+      IS_ADMIN: 'ikhtibarni_is_admin_v16'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
@@ -1179,19 +1187,18 @@
 
       const tbody = document.getElementById('officialRosterBody');
       const filtered = filterVal === 'ALL' ? results : results.filter(r => r.grade === filterVal);
+      
+      const sheetWrap = document.getElementById('officialSheetWrap');
+      const placeholder = document.getElementById('noResultsPlaceholder');
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" class="p-12 text-center">
-              <div class="py-12 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 space-y-2">
-                <p class="text-3xl">📭</p>
-                <p class="text-base font-bold text-slate-500">لم يرفع جدول النتائج إلى الآن</p>
-              </div>
-            </td>
-          </tr>`;
+        sheetWrap.classList.add('hidden');
+        placeholder.classList.remove('hidden');
         return;
       }
+
+      sheetWrap.classList.remove('hidden');
+      placeholder.classList.add('hidden');
 
       const totalRows = Math.max(24, filtered.length);
       let html = '';
