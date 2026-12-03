@@ -153,49 +153,96 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* تنسيق كشف الرصد الرسمي المطابق للصورة */
-    .moe-sheet {
+    /* كشف الرصد المطابق تماماً للصورة */
+    .moe-paper {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
       background: #ffffff;
-      color: #0f172a;
-      border: 2px solid #1e293b;
-      padding: 20px;
-      border-radius: 8px;
+      color: #000000;
+      border: 1.5px solid #000000;
+      padding: 10px 14px 16px;
+      font-family: 'Cairo', sans-serif;
     }
-    .moe-header-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 16px;
-      border-bottom: 2px solid #1e293b;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
+    .moe-top-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 8px;
     }
-    .moe-meta-table td {
-      padding: 3px 6px;
-      font-size: 13px;
+    .moe-info-table {
+      border-collapse: collapse;
+      font-size: 12px;
       font-weight: 700;
+      color: #000000;
     }
-    .moe-grid-table {
+    .moe-info-table td {
+      padding: 1.5px 4px;
+      line-height: 1.35;
+    }
+    .moe-info-label {
+      width: 105px;
+      text-align: right;
+    }
+    .moe-info-colon {
+      width: 12px;
+      text-align: center;
+    }
+    .moe-info-val {
+      text-align: right;
+      font-weight: 800;
+    }
+    .moe-brand-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 210px;
+    }
+    .moe-dots-logo {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+      padding: 4px 6px;
+    }
+    .moe-dots-logo span {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #000000;
+      display: block;
+    }
+    .moe-main-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12px;
+      color: #000000;
     }
-    .moe-grid-table th,
-    .moe-grid-table td {
-      border: 1px solid #334155;
-      padding: 7px 8px;
+    .moe-main-table th,
+    .moe-main-table td {
+      border: 1px solid #000000;
+      padding: 4px 6px;
       text-align: center;
-      height: 34px;
+      vertical-align: middle;
+      height: 27px;
     }
-    .moe-grid-table th {
-      background: #f1f5f9;
+    .moe-main-table th {
       font-weight: 800;
-      line-height: 1.35;
+      font-size: 11.5px;
+      line-height: 1.25;
+      background: #ffffff;
+    }
+    .moe-period-row th {
+      padding: 3px 6px;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     @media print {
       .no-print, .topbar, .nav-backdrop, .nav-drawer { display: none !important; }
-      body { background: #ffffff !important; }
-      .moe-sheet { border: 2px solid #000 !important; box-shadow: none !important; }
+      body { background: #ffffff !important; margin: 0; padding: 0; }
+      .moe-paper { border: 1.5px solid #000 !important; max-width: 100% !important; box-shadow: none !important; }
     }
   </style>
 </head>
@@ -418,7 +465,7 @@
       </div>
     </section>
 
-    <!-- نتائج الاختبارات (كشف الرصد الرسمي) -->
+    <!-- نتائج الاختبارات (كشف الرصد المطابق للصورة) -->
     <section id="page-results" class="page-view space-y-6">
       <div class="no-print flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -426,106 +473,103 @@
           <p class="text-sm text-slate-500">كشف رصد الدرجات المرتبط بجدول الطلاب ونتائج الاختبارات</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة / حفظ الكشف</button>
+          <button type="button" onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة الكشف</button>
           <button type="button" onclick="exportResultsSheet()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">تصدير Excel (CSV)</button>
           <button type="button" onclick="wipeResultsRows()" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-4 py-2 rounded-xl text-xs transition">مسح السجل</button>
         </div>
       </div>
 
-      <!-- إعدادات بيانات الكشف العلوية -->
-      <div class="no-print bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+      <!-- تعديل بيانات الترويسة عند الحاجة -->
+      <div class="no-print bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">الفترة</label>
-          <input id="sheetPeriodInput" oninput="saveSheetMetaAndRender()" type="text" value="الأولى 1447-1448" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">فترة</label>
+          <input id="sheetPeriodInput" oninput="saveSheetMetaAndRender()" type="text" value="الأولى" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">الفصل الدراسي</label>
-          <input id="sheetTermInput" oninput="saveSheetMetaAndRender()" type="text" value="الفصل الأول" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          <input id="sheetTermInput" oninput="saveSheetMetaAndRender()" type="text" value="الفصل الأول" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">الصف</label>
-          <input id="sheetGradeInput" oninput="saveSheetMetaAndRender()" type="text" value="الثاني المتوسط" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          <input id="sheetGradeInput" oninput="saveSheetMetaAndRender()" type="text" value="الثاني المتوسط" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">المادة / القسم</label>
-          <input id="sheetSubjectInput" oninput="saveSheetMetaAndRender()" type="text" value="المهارات الرقمية — التعليم العام" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">القسم</label>
+          <input id="sheetDeptInput" oninput="saveSheetMetaAndRender()" type="text" value="التعليم العام" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">الفصل</label>
-          <input id="sheetClassInput" oninput="saveSheetMetaAndRender()" type="text" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          <input id="sheetClassInput" oninput="saveSheetMetaAndRender()" type="text" value="10" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">عنوان الكشف</label>
+          <input id="sheetSubjectInput" oninput="saveSheetMetaAndRender()" type="text" value="كشف رصد درجات مادة المهارات الرقمية" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
         </div>
       </div>
 
-      <!-- كشف الرصد الرسمي المطابق للصورة -->
-      <div class="moe-sheet shadow-md overflow-x-auto">
-        <div class="moe-header-grid">
-          <table class="moe-meta-table">
+      <!-- الورقة المطابقة للصورة -->
+      <div class="moe-paper shadow-md">
+        <div class="moe-top-box">
+          <table class="moe-info-table">
             <tr>
-              <td class="text-slate-600 w-32">فترة :</td>
-              <td id="dispSheetPeriod">الأولى 1447-1448</td>
+              <td class="moe-info-label">فترة : <span id="dispPeriodTop">الأولى</span></td>
+              <td class="moe-info-colon">:</td>
+              <td class="moe-info-val" id="dispYearTop">1447-1448</td>
             </tr>
             <tr>
-              <td class="text-slate-600">الفصل الدراسي :</td>
-              <td id="dispSheetTerm">الفصل الأول</td>
+              <td class="moe-info-label">الفصل الدراسي</td>
+              <td class="moe-info-colon">:</td>
+              <td class="moe-info-val" id="dispTerm">الفصل الأول</td>
             </tr>
             <tr>
-              <td class="text-slate-600">الصف :</td>
-              <td id="dispSheetGrade">الثاني المتوسط</td>
+              <td class="moe-info-label">الصف</td>
+              <td class="moe-info-colon">:</td>
+              <td class="moe-info-val" id="dispGrade">الثاني المتوسط</td>
             </tr>
             <tr>
-              <td class="text-slate-600">القسم :</td>
-              <td>التعليم العام</td>
+              <td class="moe-info-label">القسم</td>
+              <td class="moe-info-colon">:</td>
+              <td class="moe-info-val" id="dispDept">التعليم العام</td>
             </tr>
             <tr>
-              <td class="text-slate-600">النظام الدراسي :</td>
-              <td>منتظم</td>
+              <td class="moe-info-label">النظام الدراسي</td>
+              <td class="moe-info-colon">:</td>
+              <td class="moe-info-val">منتظم</td>
             </tr>
             <tr>
-              <td class="text-slate-600">الفصل :</td>
-              <td id="dispSheetClass">10</td>
+              <td class="moe-info-label">الفصل</td>
+              <td class="moe-info-colon">:</td>
+              <td class="moe-info-val" id="dispClass">10</td>
             </tr>
           </table>
 
-          <div class="flex flex-col items-end justify-between text-left">
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <div class="font-black text-base text-slate-900">وزارة التعليم</div>
-                <div class="text-[11px] font-bold text-slate-500">Ministry of Education</div>
-              </div>
-              <div class="grid grid-cols-7 gap-1 p-1.5 bg-slate-50 rounded-lg border border-slate-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-              </div>
+          <div class="moe-brand-block">
+            <div class="moe-dots-logo" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
-            <div id="dispSheetSubject" class="font-extrabold text-sm text-slate-800 mt-2">كشف رصد درجات مادة المهارات الرقمية</div>
+            <div class="font-black text-[15px] leading-tight text-black">وزارة التعليم</div>
+            <div class="text-[11px] font-bold leading-tight text-black">Ministry of Education</div>
+            <div id="dispSubject" class="text-[12px] font-extrabold mt-2 text-black">كشف رصد درجات مادة المهارات الرقمية</div>
           </div>
         </div>
 
-        <table class="moe-grid-table">
+        <table class="moe-main-table">
           <thead>
-            <tr>
-              <th rowspan="2" class="w-10">م</th>
-              <th rowspan="2" class="w-36">رقم الهوية</th>
-              <th rowspan="2" class="min-w-[180px]">اسم الطالب</th>
+            <tr class="moe-period-row">
+              <th colspan="2" class="w-40">فترة : <span id="dispPeriodMid">الأولى</span></th>
+              <th rowspan="2" class="min-w-[170px]">اسم الطالب</th>
               <th colspan="2">تقديرات المستمر</th>
-              <th rowspan="2" class="w-24">المجموع</th>
-              <th rowspan="2" class="no-print w-28">إجراء</th>
+              <th rowspan="2" class="w-20">المجموع</th>
+              <th rowspan="2" class="no-print w-20">إجراء</th>
             </tr>
             <tr>
-              <th class="w-36">المهام الأدائية والمشروعات والتقارير<br>(40)</th>
-              <th class="w-36">تقديرات تحريرية وتطبيقات عملية<br>(60)</th>
+              <th class="w-10">م</th>
+              <th class="w-32">رقم الهوية</th>
+              <th class="w-36">المهام الأدائية<br>والمشروعات<br>والتقارير<br>(40)</th>
+              <th class="w-36">تقديرات<br>تحريرية<br>وتطبيقات<br>عملية<br>(60)</th>
             </tr>
           </thead>
           <tbody id="moeRosterBody"></tbody>
@@ -617,21 +661,23 @@
 
   <script>
     const DB = {
-      EXAMS: 'ikhtibarni_exams_v3',
-      STUDENTS: 'ikhtibarni_students_v3',
-      RESULTS: 'ikhtibarni_results_v3',
-      ADMIN: 'ikhtibarni_admin_v3',
-      IS_ADMIN: 'ikhtibarni_is_admin_v3',
-      SHEET_META: 'ikhtibarni_sheet_meta_v3'
+      EXAMS: 'ikhtibarni_exams_v4',
+      STUDENTS: 'ikhtibarni_students_v4',
+      RESULTS: 'ikhtibarni_results_v4',
+      ADMIN: 'ikhtibarni_admin_v4',
+      IS_ADMIN: 'ikhtibarni_is_admin_v4',
+      SHEET_META: 'ikhtibarni_sheet_meta_v4'
     };
 
     const INIT_ADMIN = { email: 'admin@exam.com', password: 'Admin@1234' };
     const INIT_SHEET_META = {
-      period: 'الأولى 1447-1448',
+      period: 'الأولى',
+      year: '1447-1448',
       term: 'الفصل الأول',
       grade: 'الثاني المتوسط',
-      subject: 'كشف رصد درجات مادة المهارات الرقمية',
-      classRoom: '10'
+      dept: 'التعليم العام',
+      classRoom: '10',
+      subject: 'كشف رصد درجات مادة المهارات الرقمية'
     };
 
     function readStore(key, defVal) {
@@ -649,7 +695,6 @@
       return localStorage.getItem(DB.IS_ADMIN) === '1';
     }
 
-    // القائمة الجانبية وزر الثلاث خطوط
     const burgerEl = document.getElementById('burgerToggle');
     const drawerEl = document.getElementById('navDrawer');
     const backdropEl = document.getElementById('navBackdrop');
@@ -818,7 +863,6 @@
       `).join('');
     }
 
-    // منشئ الاختبارات
     let draftQuestions = [];
 
     function openCreateExamForm() {
@@ -925,7 +969,6 @@
       renderExamsGrid();
     }
 
-    // جدول الطلاب (الاسم، رقم الهوية، الصف)
     function addStudentRow() {
       const name = document.getElementById('stuNameInput').value.trim();
       const nationalId = document.getElementById('stuNationalIdInput').value.trim();
@@ -963,7 +1006,6 @@
 
             if (idx === 0 && (firstCol.includes('الاسم') || firstCol.includes('هوية') || firstCol.toLowerCase().includes('name'))) return;
 
-            // إذا كان العمود الأول رقم هوية والعمود الثاني اسم الطالب
             let name = firstCol;
             let nationalId = secondCol;
             let grade = thirdCol;
@@ -1043,7 +1085,6 @@
       renderStudentsRows();
     }
 
-    // التحقق من جدول الطلاب ومنع إعادة الاختبار
     let activeQuiz = null;
     let activeStudent = '';
     let activeNationalId = '';
@@ -1254,7 +1295,6 @@
       const percent = Math.round((score / total) * 100);
       const passed = percent >= (activeQuiz.passScore || 60);
 
-      // توزيع الدرجة على كشف الرصد (60 تحريري/اختبار + 40 مهام أدائية)
       const examScoreOutOf60 = Math.round((score / total) * 60);
       const tasksDefault = 40;
       const totalOutOf100 = tasksDefault + examScoreOutOf60;
@@ -1295,35 +1335,42 @@
         </div>`;
     }
 
-    // بيانات كشف الرصد الرسمي المطابق للصورة
     function loadSheetMetaInputs() {
       const meta = readStore(DB.SHEET_META, INIT_SHEET_META);
-      document.getElementById('sheetPeriodInput').value = meta.period;
-      document.getElementById('sheetTermInput').value = meta.term;
-      document.getElementById('sheetGradeInput').value = meta.grade;
-      document.getElementById('sheetSubjectInput').value = meta.subject;
-      document.getElementById('sheetClassInput').value = meta.classRoom;
+      document.getElementById('sheetPeriodInput').value = meta.period || 'الأولى';
+      document.getElementById('sheetTermInput').value = meta.term || 'الفصل الأول';
+      document.getElementById('sheetGradeInput').value = meta.grade || 'الثاني المتوسط';
+      document.getElementById('sheetDeptInput').value = meta.dept || 'التعليم العام';
+      document.getElementById('sheetClassInput').value = meta.classRoom || '10';
+      document.getElementById('sheetSubjectInput').value = meta.subject || 'كشف رصد درجات مادة المهارات الرقمية';
       syncSheetHeaderTexts(meta);
     }
 
     function saveSheetMetaAndRender() {
+      const prev = readStore(DB.SHEET_META, INIT_SHEET_META);
       const meta = {
         period: document.getElementById('sheetPeriodInput').value,
+        year: prev.year || '1447-1448',
         term: document.getElementById('sheetTermInput').value,
         grade: document.getElementById('sheetGradeInput').value,
-        subject: document.getElementById('sheetSubjectInput').value,
-        classRoom: document.getElementById('sheetClassInput').value
+        dept: document.getElementById('sheetDeptInput').value,
+        classRoom: document.getElementById('sheetClassInput').value,
+        subject: document.getElementById('sheetSubjectInput').value
       };
       writeStore(DB.SHEET_META, meta);
       syncSheetHeaderTexts(meta);
     }
 
     function syncSheetHeaderTexts(meta) {
-      document.getElementById('dispSheetPeriod').textContent = meta.period || '-';
-      document.getElementById('dispSheetTerm').textContent = meta.term || '-';
-      document.getElementById('dispSheetGrade').textContent = meta.grade || '-';
-      document.getElementById('dispSheetSubject').textContent = meta.subject || 'كشف رصد الدرجات';
-      document.getElementById('dispSheetClass').textContent = meta.classRoom || '-';
+      const periodVal = meta.period || 'الأولى';
+      document.getElementById('dispPeriodTop').textContent = periodVal;
+      document.getElementById('dispPeriodMid').textContent = periodVal;
+      document.getElementById('dispYearTop').textContent = meta.year || '1447-1448';
+      document.getElementById('dispTerm').textContent = meta.term || 'الفصل الأول';
+      document.getElementById('dispGrade').textContent = meta.grade || 'الثاني المتوسط';
+      document.getElementById('dispDept').textContent = meta.dept || 'التعليم العام';
+      document.getElementById('dispClass').textContent = meta.classRoom || '10';
+      document.getElementById('dispSubject').textContent = meta.subject || 'كشف رصد درجات مادة المهارات الرقمية';
     }
 
     function renderMoeRosterTable() {
@@ -1331,7 +1378,6 @@
       const results = readStore(DB.RESULTS, []);
       const tbody = document.getElementById('moeRosterBody');
 
-      // دمج الطلاب المسجلين مع أي طالب اختبر ولم يكن مضافاً مسبقاً
       const combinedRows = [];
       students.forEach(st => {
         const res = results.find(r =>
@@ -1340,49 +1386,47 @@
         );
         combinedRows.push({
           name: st.name,
-          nationalId: st.nationalId || (res ? res.nationalId : '') || '-',
-          grade: st.grade || (res ? res.grade : '') || '',
+          nationalId: st.nationalId || (res ? res.nationalId : '') || '',
           res: res || null
         });
       });
 
       results.forEach(r => {
         const alreadyIncluded = combinedRows.some(row =>
-          (r.nationalId && row.nationalId !== '-' && row.nationalId.trim() === r.nationalId.trim()) ||
+          (r.nationalId && row.nationalId && row.nationalId.trim() === r.nationalId.trim()) ||
           row.name.trim().toLowerCase() === r.studentName.trim().toLowerCase()
         );
         if (!alreadyIncluded) {
           combinedRows.push({
             name: r.studentName,
-            nationalId: r.nationalId || '-',
-            grade: r.grade || '',
+            nationalId: r.nationalId || '',
             res: r
           });
         }
       });
 
-      if (!combinedRows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-xs text-slate-400">لا توجد بيانات طلاب أو نتائج مسجلة بعد.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = combinedRows.map((row, i) => {
-        const tasks = row.res ? row.res.tasksScore : '';
-        const exam60 = row.res ? row.res.examScore60 : '';
-        const sum100 = row.res ? row.res.total100 : '';
-        return `
+      // إكمال الصفوف حتى 24 سطراً لمحاكاة شكل الكشف في الصورة
+      const minRows = Math.max(24, combinedRows.length);
+      let html = '';
+      for (let i = 0; i < minRows; i++) {
+        const row = combinedRows[i];
+        const tasks = row && row.res ? row.res.tasksScore : '';
+        const exam60 = row && row.res ? row.res.examScore60 : '';
+        const sum100 = row && row.res ? row.res.total100 : '';
+        html += `
           <tr>
-            <td class="font-bold text-slate-600">${i + 1}</td>
-            <td class="font-mono font-bold text-slate-800">${esc(row.nationalId)}</td>
-            <td class="font-extrabold text-right text-slate-900">${esc(row.name)}</td>
+            <td class="font-bold">${i + 1}</td>
+            <td class="font-bold">${row ? esc(row.nationalId) : ''}</td>
+            <td class="font-bold text-right">${row ? esc(row.name) : ''}</td>
             <td class="font-bold">${tasks !== '' ? tasks : ''}</td>
             <td class="font-bold">${exam60 !== '' ? exam60 : ''}</td>
-            <td class="font-black text-slate-900">${sum100 !== '' ? sum100 : ''}</td>
+            <td class="font-extrabold">${sum100 !== '' ? sum100 : ''}</td>
             <td class="no-print">
-              ${row.res ? `<button type="button" onclick="deleteSingleResult('${row.res.id}')" class="text-xs font-bold text-red-600 hover:underline">حذف النتيجة</button>` : '<span class="text-[11px] text-slate-400">لم يختبر</span>'}
+              ${row && row.res ? `<button type="button" onclick="deleteSingleResult('${row.res.id}')" class="text-[11px] font-bold text-red-600 hover:underline">حذف</button>` : ''}
             </td>
           </tr>`;
-      }).join('');
+      }
+      tbody.innerHTML = html;
     }
 
     function deleteSingleResult(id) {
